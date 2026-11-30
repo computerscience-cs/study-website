@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091322">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>مواد حاسبات طنطا | سنة أولى</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff4257'/%3E%3Cstop offset='1' stop-color='%23ff8f6b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='24' font-weight='700' text-anchor='middle' fill='%232b0a12'%3E&lt;/&gt;%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#08111f;--panel:#111f33;--panel2:#172943;--line:#29415f;--text:#eef5ff;--muted:#9aacc4;--accent:#ff4257;--accent-2:#ff8f6b;--done:#ff4257;
+--font:'Cairo','SF Arabic','Geeza Pro',-apple-system,BlinkMacSystemFont,'Segoe UI',Tahoma,sans-serif;
+--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--font);background:radial-gradient(ellipse at 75% -5%,#5c1f2b 0,transparent 35%),radial-gradient(ellipse at 5% 40%,#1b3050 0,transparent 30%),var(--bg);background-attachment:fixed;-webkit-tap-highlight-color:transparent}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:linear-gradient(#8db4d51a 1px,transparent 1px),linear-gradient(90deg,#8db4d51a 1px,transparent 1px);background-size:34px 34px}
+.shell{width:min(100% - 34px,980px);margin:32px auto 60px}
+.signature{position:fixed;left:14px;top:38%;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:1px solid #ff425766;border-radius:16px;background:#0b1929e8;box-shadow:0 12px 35px #0006;font:600 11px var(--mono);letter-spacing:1.5px;color:#ffc2c8}
+.signature span{color:var(--accent);font-size:18px}
+.signature small{font-size:8px;color:#8399b4;letter-spacing:1px}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:22px;padding:34px;border:1px solid #45627f;border-radius:28px;background:linear-gradient(120deg,#242038,#141d2e 55%,#411523);box-shadow:0 22px 65px #0005}
+.hero-mark{width:86px;height:86px;display:grid;place-items:center;flex:none;border-radius:24px;background:linear-gradient(145deg,var(--accent),#ff8f6b);color:#2b0a12;font:700 27px var(--mono);box-shadow:0 12px 35px #ff425744}
+.hero-text{position:relative;z-index:1}
+.eyebrow{font:700 10px var(--mono);letter-spacing:2px;color:var(--accent)}
+h1{margin:8px 0;font-size:clamp(24px,4vw,37px);line-height:1.5}
+h1 em{font-style:normal;color:#a8b9d3;font-size:.72em}
+.hero p{margin:0;color:#d1deee;font-size:15px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}
+.hero-tags span,.course-count{border:1px solid #66809b55;background:#0c1c2d77;border-radius:30px;padding:5px 10px;color:#e6c9cf;font-size:10px}
+.orb{position:absolute;border-radius:50%;filter:blur(1px);z-index:-1}
+.orb-one{width:210px;height:210px;right:-70px;top:-110px;background:#ff42571b}
+.orb-two{width:160px;height:160px;left:3%;bottom:-110px;background:#ff8f6b24}
+.panel{border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#14243aef,#101c2fee);box-shadow:0 12px 35px #0002}
+.overview{padding:22px 24px;margin:20px 0 31px;background:linear-gradient(115deg,#251b28,#16243a 62%,#361521);border-color:#7a3542}
+.overview-top,.section-title{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.overview h2,.section-title h2{font-size:20px;margin:3px 0}
+.overview-top>strong{font:700 30px var(--mono);color:var(--accent)}
+.progress{height:11px;border-radius:30px;background:#263d53;overflow:hidden;margin:16px 0 10px}
+.progress span,.mini-progress span{display:block;height:100%;width:0;border-radius:30px;background:linear-gradient(90deg,#c9203a,#ff6b7d);transition:width .25s}
+.stats{display:flex;gap:24px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.stats b{color:#fff}
+.section-title{margin-bottom:15px}
+.course-count{font:600 10px var(--mono);letter-spacing:1px}
+.subjects{display:grid;gap:13px}
+.subject{overflow:hidden;transition:border-color .2s,transform .2s}
+.subject:hover{border-color:#557897;transform:translateY(-1px)}
+.subject-head{width:100%;display:flex;align-items:center;gap:15px;padding:17px 19px;text-align:right;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.subject-icon{width:49px;height:49px;display:grid;place-items:center;flex:none;border:1px solid #5a779755;border-radius:15px;background:linear-gradient(145deg,#22304a,#2e1f2b);color:var(--accent);font:700 17px var(--mono)}
+.subject-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.subject-main b{font-size:16px;direction:ltr;text-align:right}
+.subject-main small,.subject-progress-label small{font-size:11px;color:var(--muted)}
+.subject-progress-label{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.subject-progress-label b{font:600 13px var(--mono);color:var(--accent)}
+.subject-body{display:none;padding:4px 20px 18px;border-top:1px solid #29415f}
+.subject.open .subject-body{display:block}
+.group{padding-top:17px}
+.group-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.group-head h3{font-size:14px;margin:0}
+.group-count{font:11px var(--mono);color:var(--accent)}
+.topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.topic{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;padding:11px;background:linear-gradient(130deg,#1a304a,#17263c);border:1px solid #2b4562;border-radius:12px;min-width:0}
+.topic-label{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer}
+.done-check{position:absolute;opacity:0;width:1px;height:1px}
+.check-ui{width:19px;height:19px;flex:none;display:grid;place-items:center;border:1.5px solid #71869f;border-radius:6px;color:#ffffff}
+.done-check:checked+.check-ui{background:var(--done);border-color:var(--done)}
+.done-check:checked+.check-ui:after{content:'✓';font-weight:900}
+.topic-name{font-size:12px;line-height:1.65;overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
+.topic:has(.done-check:checked),.topic.is-done{background:#2a1119;border-color:#8c2739}
+.topic:has(.done-check:checked) .topic-name,.topic.is-done .topic-name{color:#ffc9cf}
+.note-toggle{position:relative;flex:none;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid #3b5a77;border-radius:9px;background:#203852;color:#ffd2d7;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.note-toggle svg{width:15px;height:15px;transition:transform .25s}
+.note-toggle:hover{border-color:var(--accent);color:#ffffff}
+.topic.note-open .note-toggle{background:#2a1119;border-color:var(--accent);color:#ffd9de}
+.topic.note-open .note-toggle svg{transform:rotate(180deg)}
+.note-field{display:none;grid-column:1/-1;width:100%;resize:vertical;min-height:68px;padding:9px;border:1px solid #3b5a77;border-radius:9px;background:#0b1727;color:#eef5ff;font:12px/1.8 var(--font);outline:none}
+.note-field.show{display:block}
+.note-field:focus{border-color:var(--accent)}
+.footer-mark{margin:0 auto 8px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,var(--accent),#ff8f6b);color:#2b0a12;font:700 17px var(--mono)}
+footer{text-align:center;padding:34px 10px calc(10px + env(safe-area-inset-bottom));color:#d8e5f3}
+footer>b{font-size:18px}
+footer p{color:var(--muted);font-size:12px}
+#reset{border:1px solid #52647a;background:#17263a;color:#c6d3e2;border-radius:9px;padding:8px 13px;font:12px var(--font);cursor:pointer;margin-top:6px}
+#reset:hover{border-color:#e58e8e;color:#ffb3b3}
+@media(max-width:650px){.shell{width:min(100% - 22px,980px);margin:16px auto 35px}
+.signature{position:static;width:max-content;max-width:100%;margin:12px auto 0;flex-direction:row;padding:7px 12px}
+.signature small{display:none}
+.hero{padding:22px 17px;gap:13px;border-radius:21px}
+.hero-mark{width:57px;height:57px;border-radius:17px;font-size:20px}
+.hero-tags span{font-size:9px}
+.overview{padding:17px}
+.topic-grid{grid-template-columns:1fr}
+.subject-head{gap:10px;padding:14px}
+.subject-icon{width:42px;height:42px}
+.subject-main b{font-size:13px}
+.subject-progress-label b{font-size:11px}
+.subject-body{padding:3px 12px 15px}
+.topic{padding:10px}
+.topic-name{font-size:12px}}
+
+/* --- bidi: keep numbers and Latin topic names reading left-to-right inside the RTL page --- */
+.subject-count,.group-count,.course-count{unicode-bidi:isolate;direction:ltr}
+/* --- visible marker for topics that already have a saved note --- */
+.topic.has-note .note-toggle{border-color:var(--accent);color:#ffd9de}
+.topic.has-note .note-toggle:after{content:'';position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #16243a}
+
+@media(max-width:650px){
+.hero{flex-direction:column;align-items:stretch;gap:12px;padding:20px 16px}
+.hero-mark{width:46px;height:46px;border-radius:14px;font-size:18px;align-self:flex-start}
+.hero-text{width:100%}
+h1{font-size:23px;line-height:1.5;margin:6px 0}
+.note-toggle{width:42px;height:42px;border-radius:11px}
+.note-toggle svg{width:18px;height:18px}
+.note-field{font-size:16px;line-height:1.7;min-height:74px}
+}
+
+/* --- decorative CS art --- */
+.hero-art{margin-inline-start:auto;flex:none;width:252px;opacity:.95}
+.hero-art svg{display:block;width:100%;height:auto}
+.subject-icon svg{width:23px;height:23px;display:block;color:#ff5f70}
+@media(max-width:900px){.hero-art{display:none}}
+
+/* --- aside: made-by credit for both names, horizontal so the Arabic stays readable --- */
+.signature{position:fixed;left:16px;top:38%;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 16px;text-align:center}
+.signature .sig-credit{display:flex;align-items:center;justify-content:center;gap:5px;font:700 10px var(--font);color:#e59099;letter-spacing:0}
+.signature .sig-star{color:var(--accent);font-size:12px;letter-spacing:0}
+.signature .sig-name{font:600 10.5px var(--mono);color:#ffc2c8;letter-spacing:1.1px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+@media(max-width:650px){
+.signature{position:static;flex-direction:column;margin:12px auto 0;padding:10px 14px}
+.signature small{display:block}
+}
+
+/* --- two pages: home cards + subject page --- */
+a.subject-head{text-decoration:none;color:inherit}
+.card-bar{display:block;height:5px;border-radius:30px;background:#293e55;overflow:hidden;margin-top:6px;max-width:260px}
+.card-bar i{display:block;height:100%;width:0;border-radius:30px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+.go-arrow{width:30px;height:30px;display:grid;place-items:center;flex:none;border:1px solid #3b5a77;border-radius:9px;color:#ffd2d7;background:#203852;transition:border-color .2s,transform .2s}
+.go-arrow svg{width:16px;height:16px}
+.subject:hover .go-arrow{border-color:var(--accent);transform:translateX(-3px)}
+.back-link{display:inline-flex;align-items:center;gap:7px;margin-bottom:16px;padding:8px 14px 8px 12px;border:1px solid #3b5a77;border-radius:11px;background:#14243a;color:#ffd2d7;text-decoration:none;font-weight:600;font-size:13px}
+.back-link svg{width:16px;height:16px}
+.back-link:hover{border-color:var(--accent);color:#fff}
+.subject-hero{display:flex;align-items:center;gap:16px;padding:22px 22px 14px;background:linear-gradient(115deg,#251b28,#16243a 62%,#361521);border-radius:19px 19px 0 0}
+.subject-hero h1{margin:2px 0;font-size:24px;direction:ltr;text-align:right}
+.subject-hero small{color:var(--muted);font-size:12px}
+.subject-icon.big{width:62px;height:62px;border-radius:18px}
+.subject-icon.big svg{width:30px;height:30px}
+.subject-hero .subject-main{display:flex;flex-direction:column;flex:1}
+.progress.slim{margin:0;border-radius:0;height:8px}
+.progress.slim span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+.page-subject .subject-body{display:block;border-top:0;padding:6px 22px 22px}
+.page-subject .subject{overflow:visible}
+.page-subject .subject:hover{transform:none;border-color:var(--line)}
+.subject-nav{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.subject-nav a{padding:9px 14px;border:1px solid #3b5a77;border-radius:11px;background:#14243a;color:#ffd2d7;text-decoration:none;font-size:13px;direction:ltr}
+.subject-nav a:hover{border-color:var(--accent)}
+@media(max-width:650px){.subject-hero{padding:16px 14px 12px;gap:11px}
+.subject-hero h1{font-size:18px}
+.subject-icon.big{width:46px;height:46px}
+.subject-icon.big svg{width:24px;height:24px}
+.page-subject .subject-body{padding:4px 12px 16px}
+.subject-nav{flex-direction:column}}
+
+.storage-warn{margin:10px auto 0;max-width:520px;font-size:11px;line-height:1.7;color:#ffc2c8;background:#2a1119;border:1px solid #8c2739;border-radius:10px;padding:8px 10px}
+</style>
+</head>
+<body class="page-home">
+  <aside class="signature" aria-label="صنع بواسطة zeyad Elsamanoudy و zeyad Eltayar"><span class="sig-credit"><span class="sig-star" aria-hidden="true">✦</span>صنع بواسطة</span><span class="sig-name">zeyad Elsamanoudy</span><span class="sig-name">zeyad Eltayar</span><small>PERSONAL STUDY SPACE</small></aside>
+  <main class="shell">
+
+    <section id="view-home">
+      <header class="hero">
+        <div class="hero-mark">&lt;/&gt;</div>
+        <div class="hero-text">
+          <div class="eyebrow">TANTA UNIVERSITY · COMPUTER SCIENCE</div>
+          <h1>مواد حاسبات طنطا <em>— سنة&nbsp;أولى</em></h1>
+          <p>اتفضل يا بشمهندس، يلا نذاكر 💪</p>
+          <div class="hero-tags"><span>شغال أوفلاين</span><span>ملاحظاتك على جهازك</span><span>من غير سيرفر</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 260 180" focusable="false">
+            <defs>
+              <linearGradient id="artg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff4257"/><stop offset="1" stop-color="#ff8f6b"/>
+              </linearGradient>
+              <linearGradient id="artp" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1b2c46"/><stop offset="1" stop-color="#0d1726"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="16" width="240" height="148" rx="14" fill="url(#artp)" stroke="#3a516e" stroke-opacity=".9"/>
+            <path d="M10 30a14 14 0 0 1 14-14h212a14 14 0 0 1 14 14v12H10z" fill="#16233a"/>
+            <circle cx="26" cy="28" r="3.6" fill="#ff4257"/>
+            <circle cx="38" cy="28" r="3.6" fill="#ff8f6b" opacity=".85"/>
+            <circle cx="50" cy="28" r="3.6" fill="#5b7ba0" opacity=".85"/>
+            <rect x="26" y="56" width="88" height="7" rx="3.5" fill="url(#artg)"/>
+            <rect x="120" y="56" width="44" height="7" rx="3.5" fill="#33496a"/>
+            <rect x="42" y="72" width="58" height="7" rx="3.5" fill="#5b7ba0" opacity=".75"/>
+            <rect x="106" y="72" width="78" height="7" rx="3.5" fill="#33496a"/>
+            <rect x="42" y="88" width="104" height="7" rx="3.5" fill="#33496a"/>
+            <rect x="152" y="88" width="34" height="7" rx="3.5" fill="url(#artg)" opacity=".85"/>
+            <rect x="26" y="104" width="66" height="7" rx="3.5" fill="#33496a"/>
+            <rect x="98" y="104" width="50" height="7" rx="3.5" fill="#ff8f6b" opacity=".55"/>
+            <path d="M30 138h34v14h40" fill="none" stroke="#ff4257" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="30" cy="138" r="3.2" fill="#ff4257"/>
+            <circle cx="104" cy="152" r="3.2" fill="#ff8f6b"/>
+            <path d="M150 152h44v-14h34" fill="none" stroke="#5b7ba0" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="228" cy="138" r="3.2" fill="#5b7ba0"/>
+          </svg>
+        </div>
+        <div class="orb orb-one"></div><div class="orb orb-two"></div>
+      </header>
+
+      <section class="overview panel">
+        <div class="overview-top"><div><span class="eyebrow">YOUR JOURNEY</span><h2>التقدم الإجمالي</h2></div><strong id="overall-percent">0%</strong></div>
+        <div class="progress"><span id="overall-fill"></span></div>
+        <div class="stats"><span>خلصت <b id="overall-done">0</b> من <b id="overall-total">0</b></span><span>متبقي <b id="overall-remaining">0</b></span></div>
+      </section>
+
+      <div class="section-title"><div><span class="eyebrow">YOUR COURSES</span><h2>المواد الدراسية</h2></div><span class="course-count" id="course-count">06 SUBJECTS</span></div>
+      <section id="subjects" class="subjects"></section>
+    </section>
+
+    <section id="view-subject" hidden>
+      <a class="back-link" href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg><span>الرئيسية</span></a>
+      <article class="subject open panel" id="subject-page" data-subject=""></article>
+      <nav class="subject-nav" id="subject-nav"></nav>
+    </section>
+
+    <footer>
+      <div class="footer-mark">&lt;/&gt;</div>
+      <b>سكشن A7 تحت الخدمه</b>
+      <p>كل علامة صح وملاحظة بتتحفظ على جهازك.</p>
+      <p class="storage-warn" id="storage-warn" hidden>المتصفح مش سامح بالحفظ في الفتحة دي. افتح الملف من Safari أو من أيقونة الموقع على الشاشة الرئيسية.</p>
+      <button id="reset" type="button">إعادة ضبط كل التقدم</button>
+    </footer>
+
+  </main>
+
+<noscript><p style="text-align:center;color:#ffc2c8;font-family:Tahoma">لازم تفعّل الجافاسكريبت عشان الموقع يشتغل.</p></noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  var SUBJECTS = [
+ {
+  "id": "discrete",
+  "name": "Discrete Mathematics",
+  "lectures": [
+   "Proposition",
+   "sets",
+   "sequences",
+   "Relations and functions",
+   "Mathematical induction"
+  ],
+  "sections": [
+   "Number systems",
+   "Propositional logic",
+   "Sets",
+   "Sequences and algorithms",
+   "Semigroups",
+   "Relations and functions",
+   "Induction and recursive definitions",
+   "Graphs",
+   "Section 9"
+  ]
+ },
+ {
+  "id": "information",
+  "name": "Information system",
+  "lectures": [
+   "Introduction to IS",
+   "lecture 2",
+   "What is python",
+   "Type of data",
+   "Lecture 5",
+   "Lecture 6",
+   "Lecture 7",
+   "Lecture 8"
+  ],
+  "sections": [
+   "Excel",
+   "Application in excel",
+   "Python Language",
+   "Syntax of python",
+   "Array and strings",
+   "Booleans, operators & Exercises",
+   "If Condition, While & For Loop",
+   "Section 8",
+   "Section 9",
+   "Section 10"
+  ]
+ },
+ {
+  "id": "introcs",
+  "name": "Introduction to Computer science",
+  "lectures": [
+   "Lecture 1",
+   "Lecture 2",
+   "Lecture 3",
+   "Lecture 4",
+   "Lecture 5",
+   "Lecture 6"
+  ],
+  "sections": [
+   "Number systems",
+   "Hexadecimal & Binary arithmetic",
+   "Algorithms",
+   "Algorithms cont",
+   "Fractional number conversion",
+   "Flowcharts",
+   "Flowchart problem solving",
+   "Algorithm & Flowchart problem solving",
+   "Cs section 9",
+   "Cs section 10"
+  ]
+ },
+ {
+  "id": "english",
+  "name": "English",
+  "lectures": [
+   "Errors with verbs",
+   "Errors with pronouns",
+   "English lecture 3",
+   "English lecture 4",
+   "Lecture 5",
+   "Lecture 6"
+  ],
+  "sections": []
+ },
+ {
+  "id": "probability",
+  "name": "Probability and Statistics",
+  "lectures": [
+   "Introduction to Statistical Analysis of Data (statistics)",
+   "The purpose of information system",
+   "Probability Lecture 3",
+   "Probability lecture 4",
+   "Probability lecture 5",
+   "Probability lecture 6",
+   "Lecture 7",
+   "Lecture 8"
+  ],
+  "sections": [
+   "Introduction to Statistical Analysis of Data (statistics)",
+   "Histograms and Probability Distributions (statistics)",
+   "Section 1 (probability)",
+   "section 2 (probability)",
+   "Counting Techniques (section 3 probability)",
+   "Probability Rules (section 4 probability)",
+   "section 5 (probability)",
+   "Review section 6 (probability)"
+  ]
+ },
+ {
+  "id": "math1",
+  "name": "Math 1",
+  "lectures": [
+   "Trigonometric Functions",
+   "Derivative of Trigonometric Functions",
+   "lecture 3",
+   "Math 1 lecture 4",
+   "Math lecture 5",
+   "Lecture 6"
+  ],
+  "sections": [
+   "Section 1",
+   "Section 2",
+   "Section 3",
+   "Section 4",
+   "Section 5",
+   "Section 6"
+  ]
+ }
+];
+
+  var STORE_KEY = 'tanta-cs-study-site-v1';
+
+  var ICONS = {
+    discrete: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6.5" r="2.3"/><circle cx="18" cy="6.5" r="2.3"/><circle cx="12" cy="17.5" r="2.3"/><path d="M8.3 6.5h7.4M7.2 8.6l3.6 6.9M16.8 8.6l-3.6 6.9"/></svg>',
+    information: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V6"/><path d="M5 12v6c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8v-6"/></svg>',
+    introcs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2.2"/><path d="M10 3.2V7M14 3.2V7M10 17v3.8M14 17v3.8M3.2 10H7M3.2 14H7M17 10h3.8M17 14h3.8"/></svg>',
+    english: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.6 5.2 8.6 4.6 4.2 4.6v12.9c4.4 0 6.4.6 7.8 2 1.4-1.4 3.4-2 7.8-2V4.6c-4.4 0-6.4.6-7.8 2Z"/><path d="M12 6.6v12.9"/></svg>',
+    probability: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="12.5" width="3.6" height="7.5" rx="1.1"/><rect x="10.2" y="7" width="3.6" height="13" rx="1.1"/><rect x="16.9" y="10" width="3.6" height="10" rx="1.1"/></svg>',
+    math1: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 19.8V4.2M3.8 19.8h16.4"/><path d="M7 16.4c2.6-8.6 5.6 2.4 9-7.6"/></svg>'
+  };
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>';
+  var CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
+
+  /* ---------- storage (localStorage, with an in-memory fallback) ---------- */
+  var storage = (function(){
+    var ok = true, mem = null;
+    try { window.localStorage.setItem('__probe__', '1'); window.localStorage.removeItem('__probe__'); }
+    catch(e){ ok = false; }
+    return {
+      available: function(){ return ok; },
+      read: function(){
+        try { return ok ? window.localStorage.getItem(STORE_KEY) : mem; }
+        catch(e){ ok = false; return mem; }
+      },
+      write: function(value){
+        try { if(ok){ window.localStorage.setItem(STORE_KEY, value); return true; } }
+        catch(e){ ok = false; }
+        mem = value;
+        return false;
+      }
+    };
+  })();
+
+  var state = {};
+  function loadState(){
+    var raw = storage.read(), parsed = null;
+    try { parsed = raw ? JSON.parse(raw) : null; } catch(e){ parsed = null; }
+    state = (parsed && typeof parsed === 'object') ? parsed : {};
+  }
+  function persist(){ storage.write(JSON.stringify(state)); }
+  function getEntry(key){
+    var e = state[key];
+    return (e && typeof e === 'object')
+      ? { done: !!e.done, note: typeof e.note === 'string' ? e.note : '' }
+      : { done: false, note: '' };
+  }
+  function putEntry(key, done, note){
+    if (!done && !String(note).trim()) { delete state[key]; }
+    else { state[key] = { done: !!done, note: note }; }
+    persist();
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function byId(id){
+    for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === id) return SUBJECTS[i];
+    return null;
+  }
+  function totalOf(s){ return s.lectures.length + s.sections.length; }
+  function doneOf(s){
+    var n = 0, groups = ['lectures','sections'];
+    groups.forEach(function(g){
+      s[g].forEach(function(_, i){ if (getEntry(s.id + ':' + g + ':' + i).done) n++; });
+    });
+    return n;
+  }
+  function groupDone(s, g){
+    var n = 0;
+    s[g].forEach(function(_, i){ if (getEntry(s.id + ':' + g + ':' + i).done) n++; });
+    return n;
+  }
+  function pct(done, total){ return total ? Math.round(done * 100 / total) : 0; }
+  function setText(id, value){ var el = document.getElementById(id); if (el) el.textContent = value; }
+
+  /* ---------- home ---------- */
+  var subjectsHost = document.getElementById('subjects');
+
+  function renderHome(){
+    subjectsHost.innerHTML = SUBJECTS.map(function(s){
+      return '<article class="subject panel" data-subject="' + esc(s.id) + '">'
+        + '<a class="subject-head" href="#/subject/' + esc(s.id) + '">'
+        +   '<span class="subject-icon">' + (ICONS[s.id] || '') + '</span>'
+        +   '<span class="subject-main"><b>' + esc(s.name) + '</b>'
+        +     '<small>' + s.lectures.length + ' محاضرة · ' + s.sections.length + ' سكشن</small>'
+        +     '<span class="card-bar"><i></i></span></span>'
+        +   '<span class="subject-progress-label"><b class="subject-count">0 / ' + totalOf(s) + '</b><small>مكتمل</small></span>'
+        +   '<span class="go-arrow" aria-hidden="true">' + ARROW + '</span>'
+        + '</a></article>';
+    }).join('');
+    setText('course-count', String(SUBJECTS.length).padStart(2, '0') + ' SUBJECTS');
+  }
+
+  function updateHome(){
+    var total = 0, done = 0;
+    SUBJECTS.forEach(function(s){ total += totalOf(s); done += doneOf(s); });
+    var p = pct(done, total);
+    setText('overall-percent', p + '%');
+    var fill = document.getElementById('overall-fill');
+    if (fill) fill.style.width = p + '%';
+    setText('overall-done', done);
+    setText('overall-total', total);
+    setText('overall-remaining', total - done);
+
+    Array.prototype.forEach.call(subjectsHost.querySelectorAll('.subject'), function(card){
+      var s = byId(card.getAttribute('data-subject'));
+      if (!s) return;
+      var t = totalOf(s), d = doneOf(s);
+      var count = card.querySelector('.subject-count');
+      if (count) count.textContent = d + ' / ' + t;
+      var bar = card.querySelector('.card-bar i');
+      if (bar) bar.style.width = (t ? d / t * 100 : 0) + '%';
+    });
+  }
+
+  /* ---------- subject page ---------- */
+  var page = document.getElementById('subject-page');
+  var nav = document.getElementById('subject-nav');
+  var current = null;
+
+  function renderSubject(s){
+    var groups = '';
+    [['lectures','المحاضرات'], ['sections','السكاشن']].forEach(function(pair){
+      var g = pair[0], title = pair[1];
+      if (!s[g].length) return;
+      var topics = s[g].map(function(name, i){
+        var key = s.id + ':' + g + ':' + i;
+        var st = getEntry(key);
+        return '<div class="topic' + (st.done ? ' is-done' : '') + (st.note.trim() ? ' has-note' : '') + '" data-key="' + esc(key) + '">'
+          + '<label class="topic-label"><input class="done-check" type="checkbox"' + (st.done ? ' checked' : '') + '>'
+          + '<span class="check-ui"></span><span class="topic-name">' + (i + 1) + '. ' + esc(name) + '</span></label>'
+          + '<button class="note-toggle" type="button" aria-expanded="false" aria-label="إظهار الملاحظات" title="الملاحظات">' + CHEVRON + '</button>'
+          + '<textarea class="note-field" rows="3" placeholder="اكتب هنا" dir="auto">' + esc(st.note) + '</textarea>'
+          + '</div>';
+      }).join('');
+      groups += '<div class="group"><div class="group-head"><h3>' + title + '</h3>'
+        + '<span class="group-count" data-group-count="' + esc(s.id + ':' + g) + '">0 / ' + s[g].length + '</span></div>'
+        + '<div class="topic-grid">' + topics + '</div></div>';
+    });
+
+    page.setAttribute('data-subject', s.id);
+    page.innerHTML =
+        '<header class="subject-hero">'
+      +   '<span class="subject-icon big">' + (ICONS[s.id] || '') + '</span>'
+      +   '<div class="subject-main"><span class="eyebrow">COURSE</span><h1>' + esc(s.name) + '</h1>'
+      +     '<small>' + s.lectures.length + ' محاضرة · ' + s.sections.length + ' سكشن</small></div>'
+      +   '<div class="subject-progress-label"><b class="subject-count">0 / ' + totalOf(s) + '</b><small id="subject-percent">0%</small></div>'
+      + '</header>'
+      + '<div class="progress slim"><span class="subject-fill"></span></div>'
+      + '<div class="subject-body">' + groups + '</div>';
+
+    var index = SUBJECTS.indexOf(s);
+    var prev = index > 0 ? SUBJECTS[index - 1] : null;
+    var next = index < SUBJECTS.length - 1 ? SUBJECTS[index + 1] : null;
+    nav.innerHTML = (prev ? '<a href="#/subject/' + esc(prev.id) + '">‹ ' + esc(prev.name) + '</a>' : '<span></span>')
+                  + (next ? '<a href="#/subject/' + esc(next.id) + '">' + esc(next.name) + ' ›</a>' : '<span></span>');
+  }
+
+  function updateSubject(s){
+    if (!s || page.getAttribute('data-subject') !== s.id) return;
+    var t = totalOf(s), d = doneOf(s);
+    var count = page.querySelector('.subject-hero .subject-count');
+    if (count) count.textContent = d + ' / ' + t;
+    var fill = page.querySelector('.subject-fill');
+    if (fill) fill.style.width = (t ? d / t * 100 : 0) + '%';
+    setText('subject-percent', pct(d, t) + '%');
+    Array.prototype.forEach.call(page.querySelectorAll('[data-group-count]'), function(el){
+      var gk = el.getAttribute('data-group-count');           // "subjectId:group"
+      var parts = gk.split(':');
+      var sub = byId(parts[0]);
+      if (!sub) return;
+      el.textContent = groupDone(sub, parts[1]) + ' / ' + sub[parts[1]].length;
+    });
+  }
+
+  page.addEventListener('change', function(e){
+    var cb = e.target;
+    if (!cb.classList || !cb.classList.contains('done-check')) return;
+    var topic = cb.closest('.topic');
+    var key = topic.getAttribute('data-key');
+    var note = topic.querySelector('.note-field').value;
+    putEntry(key, cb.checked, note);
+    topic.classList.toggle('is-done', cb.checked);
+    updateSubject(current);
+    updateHome();
+  });
+
+  page.addEventListener('input', function(e){
+    var ta = e.target;
+    if (!ta.classList || !ta.classList.contains('note-field')) return;
+    var topic = ta.closest('.topic');
+    clearTimeout(ta._saveTimer);
+    ta._saveTimer = setTimeout(function(){
+      var cb = topic.querySelector('.done-check');
+      putEntry(topic.getAttribute('data-key'), cb.checked, ta.value);
+      topic.classList.toggle('has-note', !!ta.value.trim());
+    }, 350);
+  });
+
+  page.addEventListener('focusout', function(e){
+    var ta = e.target;
+    if (!ta.classList || !ta.classList.contains('note-field')) return;
+    clearTimeout(ta._saveTimer);
+    var topic = ta.closest('.topic');
+    var cb = topic.querySelector('.done-check');
+    putEntry(topic.getAttribute('data-key'), cb.checked, ta.value);
+    topic.classList.toggle('has-note', !!ta.value.trim());
+  });
+
+  page.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.note-toggle') : null;
+    if (!btn) return;
+    var topic = btn.closest('.topic');
+    var field = topic.querySelector('.note-field');
+    var open = field.classList.toggle('show');
+    topic.classList.toggle('note-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) { try { field.focus({ preventScroll: true }); } catch(err){ field.focus(); } }
+  });
+
+  /* ---------- routing ---------- */
+  var viewHome = document.getElementById('view-home');
+  var viewSubject = document.getElementById('view-subject');
+
+  function showHome(){
+    current = null;
+    document.body.className = 'page-home';
+    viewHome.hidden = false;
+    viewSubject.hidden = true;
+    document.title = 'مواد حاسبات طنطا | سنة أولى';
+    updateHome();
+    window.scrollTo(0, 0);
+  }
+
+  function showSubjectPage(s){
+    current = s;
+    document.body.className = 'page-subject';
+    viewHome.hidden = true;
+    viewSubject.hidden = false;
+    renderSubject(s);
+    updateSubject(s);
+    document.title = s.name + ' | مواد حاسبات طنطا';
+    window.scrollTo(0, 0);
+  }
+
+  function route(){
+    var hash = String(location.hash || '').replace(/^#\/?/, '');
+    if (hash.indexOf('subject/') === 0) {
+      var s = byId(decodeURIComponent(hash.slice(8)));
+      if (s) { showSubjectPage(s); return; }
+    }
+    showHome();
+  }
+
+  /* ---------- reset ---------- */
+  var resetBtn = document.getElementById('reset');
+  if (resetBtn) resetBtn.addEventListener('click', function(){
+    if (!window.confirm('متأكد إنك عايز تمسح كل علامات الصح والملاحظات؟')) return;
+    state = {};
+    storage.write('{}');
+    if (current) { showSubjectPage(current); }
+    else { updateHome(); }
+    updateHome();
+  });
+
+  /* ---------- boot ---------- */
+  loadState();
+  if (!storage.available()) {
+    var warn = document.getElementById('storage-warn');
+    if (warn) warn.hidden = false;
+  }
+  renderHome();
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
