@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منظّم المذاكرة</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#1a2940;--text:#eef4ff;--muted:#9aabc4;--accent:#62d6b5;--line:#293b55;--done:#2dbb91}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0%,#1b3150 0,transparent 32%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:850px;margin:auto;padding:32px 18px 55px}.top{margin-bottom:24px}h1{font-size:clamp(26px,4vw,36px);margin:0 0 8px}.sub{color:var(--muted);margin:0;font-size:14px}
+.summary,.group{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:17px}
+.summary{background:linear-gradient(135deg,#172943,#122235)}
+.sumrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:10px}.sumrow strong{font-size:17px}.percent{font-size:24px;font-weight:bold;color:var(--accent)}
+.track{height:11px;background:#293a52;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#42b99b,#8be3c9);border-radius:20px;transition:width .2s}
+.stats{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:13px}.stats b{color:var(--text)}
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.group h2{font-size:20px;margin:0}.count{background:var(--panel2);color:var(--accent);border-radius:20px;padding:7px 11px;font-size:13px}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.item{display:flex;align-items:center;gap:10px;padding:13px;background:var(--panel2);border:1px solid transparent;border-radius:11px;cursor:pointer;font-size:14px;user-select:none}
+.item:hover{border-color:#45617f}.item input{appearance:none;width:19px;height:19px;flex:none;border:1.7px solid #71849e;border-radius:6px;margin:0;display:grid;place-items:center;cursor:pointer}
+.item input:checked{background:var(--done);border-color:var(--done)}.item input:checked:after{content:"✓";color:#06251d;font-weight:bold;font-size:15px}
+.item:has(input:checked){color:#9debd3;background:#15372f}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:19px}.hint{font-size:12px;color:var(--muted)}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-family:inherit}button:hover{border-color:var(--accent)}
+@media(max-width:480px){.wrap{padding:24px 13px 40px}.summary,.group{padding:16px}.items{grid-template-columns:1fr 1fr}.item{padding:11px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><h1>Discrete Mathematics 📚</h1><p class="sub">منظّم مذاكرة مادة الرياضيات المتقطعة — علّم على كل محاضرة أو سكشن تخلصه وتابع تقدمك.</p></header>
+<section class="summary">
+  <div class="sumrow"><strong>التقدم الإجمالي</strong><span class="percent" id="percent">0%</span></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="stats"><span>تم إنجاز: <b id="completed">0</b> من 16</span><span>المتبقي: <b id="remaining">16</b></span></div>
+</section>
+<section class="group">
+  <div class="group-head"><h2>المحاضرات</h2><span class="count" id="lectures-count">0 / 6</span></div>
+  <div class="items" id="lectures"></div>
+</section>
+<section class="group">
+  <div class="group-head"><h2>السكاشن</h2><span class="count" id="sections-count">0 / 10</span></div>
+  <div class="items" id="sections"></div>
+</section>
+<div class="bottom"><span class="hint">تقدمك بيتحفظ تلقائيًا على نفس الجهاز والمتصفح.</span><button id="reset">إعادة ضبط التقدم</button></div>
+</main>
+<script>
+const KEY='studyOrganizer16ProgressV1';
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){state={}}
+function makeItems(containerId,prefix,label,count){
+ const box=document.getElementById(containerId);
+ for(let n=1;n<=count;n++){
+  const item=document.createElement('label');item.className='item';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!state[prefix+n];
+  cb.addEventListener('change',()=>{if(cb.checked)state[prefix+n]=true;else delete state[prefix+n];save();update();});
+  const txt=document.createElement('span');txt.textContent=`${label} ${n}`;
+  item.append(cb,txt);box.append(item);
+ }
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function update(){
+ const lectures=Array.from({length:6},(_,i)=>state['l'+(i+1)]).filter(Boolean).length;
+ const sections=Array.from({length:10},(_,i)=>state['s'+(i+1)]).filter(Boolean).length;
+ const done=lectures+sections,pct=Math.round(done/16*100);
+ document.getElementById('lectures-count').textContent=`${lectures} / 6`;
+ document.getElementById('sections-count').textContent=`${sections} / 10`;
+ document.getElementById('completed').textContent=done;
+ document.getElementById('remaining').textContent=16-done;
+ document.getElementById('percent').textContent=pct+'%';
+ document.getElementById('fill').style.width=pct+'%';
+}
+makeItems('lectures','l','محاضرة',6);
+makeItems('sections','s','سكشن',10);
+document.getElementById('reset').addEventListener('click',()=>{
+ if(confirm('متأكد إنك عايز تمسح كل علامات الصح؟')){
+  state={};save();document.querySelectorAll('.item input').forEach(cb=>cb.checked=false);update();
+ }
+});
+update();
+</script>
+</body>
+</html>
