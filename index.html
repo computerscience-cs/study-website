@@ -3,6 +3,8 @@
 
 
 
+
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -749,14 +751,20 @@ a.subject-head{text-decoration:none;color:inherit}
       reader.onload = function(){
         var img = new Image();
         img.onload = function(){
-          // ضغط الصورة قبل التخزين: يقلل الحجم والتهنيج عند إضافة صور كثيرة.
-          var maxSide = 1000, scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          // نحافظ على دقة أعلى: حد أقصى 2400px وجودة JPEG مرتفعة،
+          // مع الاحتفاظ بصيغة PNG للصور التي تحتوي على نصوص/رسومات حادة وشفافية.
+          var maxSide = 2400, scale = Math.min(1, maxSide / Math.max(img.width, img.height));
           var canvas = document.createElement('canvas');
           canvas.width = Math.max(1, Math.round(img.width * scale));
           canvas.height = Math.max(1, Math.round(img.height * scale));
           var ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          var dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          var isPng = file.type === 'image/png';
+          var dataUrl = isPng
+            ? canvas.toDataURL('image/png')
+            : canvas.toDataURL('image/jpeg', 0.92);
           var images = readImages(key);
           images.push(dataUrl);
           var saved = writeImages(key, images);
