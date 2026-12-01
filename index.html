@@ -4,6 +4,7 @@
 
 
 
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -85,6 +86,14 @@ h1 em{font-style:normal;color:#a8b9d3;font-size:.72em}
 .note-field{display:none;grid-column:1/-1;width:100%;resize:vertical;min-height:68px;padding:9px;border:1px solid #3b5a77;border-radius:9px;background:#0b1727;color:#eef5ff;font:12px/1.8 var(--font);outline:none}
 .note-field.show{display:block}
 .note-field:focus{border-color:var(--accent)}
+.image-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;grid-column:1/-1}
+.image-add,.image-remove{border:1px solid #3b5a77;border-radius:9px;background:#203852;color:#ffd2d7;padding:8px 11px;font:12px var(--font);cursor:pointer}
+.image-add:hover,.image-remove:hover{border-color:var(--accent);color:#fff}
+.image-input{display:none}
+.topic-image-wrap{grid-column:1/-1;position:relative;margin-top:3px;padding:8px;border:1px solid #3b5a77;border-radius:11px;background:#0b1727}
+.topic-image{display:block;width:100%;max-height:440px;object-fit:contain;border-radius:7px}
+.image-remove{margin-top:7px;color:#ffc2c8}
+.topic.has-image .image-add{border-color:var(--accent);color:#ffd9de}
 .footer-mark{margin:0 auto 8px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,var(--accent),#ff8f6b);color:#2b0a12;font:700 17px var(--mono)}
 footer{text-align:center;padding:34px 10px calc(10px + env(safe-area-inset-bottom));color:#d8e5f3}
 footer>b{font-size:18px}
@@ -413,12 +422,13 @@ a.subject-head{text-decoration:none;color:inherit}
   function getEntry(key){
     var e = state[key];
     return (e && typeof e === 'object')
-      ? { done: !!e.done, note: typeof e.note === 'string' ? e.note : '' }
-      : { done: false, note: '' };
+      ? { done: !!e.done, note: typeof e.note === 'string' ? e.note : '', image: typeof e.image === 'string' ? e.image : '' }
+      : { done: false, note: '', image: '' };
   }
-  function putEntry(key, done, note){
-    if (!done && !String(note).trim()) { delete state[key]; }
-    else { state[key] = { done: !!done, note: note }; }
+  function putEntry(key, done, note, image){
+    image = typeof image === 'string' ? image : getEntry(key).image;
+    if (!done && !String(note).trim() && !image) { delete state[key]; }
+    else { state[key] = { done: !!done, note: note, image: image }; }
     persist();
   }
 
@@ -499,12 +509,14 @@ a.subject-head{text-decoration:none;color:inherit}
       var topics = s[g].map(function(name, i){
         var key = s.id + ':' + g + ':' + i;
         var st = getEntry(key);
-        return '<div class="topic' + (st.done ? ' is-done' : '') + (st.note.trim() ? ' has-note' : '') + '" data-key="' + esc(key) + '">'
+        return '<div class="topic' + (st.done ? ' is-done' : '') + (st.note.trim() ? ' has-note' : '') + (st.image ? ' has-image' : '') + '" data-key="' + esc(key) + '">'
           + '<label class="topic-label"><input class="done-check" type="checkbox"' + (st.done ? ' checked' : '') + '>'
           + '<span class="check-ui"></span><span class="topic-name">' + (i + 1) + '. ' + esc(name) + '</span></label>'
           + '<button class="note-toggle" type="button" aria-expanded="false" aria-label="إظهار الملاحظات" title="الملاحظات">' + CHEVRON + '</button>'
-          + '<textarea class="note-field" rows="3" placeholder="اكتب هنا" dir="auto">' + esc(st.note) + '</textarea>'
-          + '</div>';
+          + '<textarea class="note-field' + ((st.note || st.image) ? ' show' : '') + '" rows="3" placeholder="اكتب هنا" dir="auto">' + esc(st.note) + '</textarea>'
+          + '<div class="image-tools"><button class="image-add" type="button">＋ إضافة صورة</button><input class="image-input" type="file" accept="image/*">'
+          + (st.image ? '<div class="topic-image-wrap"><img class="topic-image" src="' + esc(st.image) + '" alt="الصورة المرفقة بالمحاضرة أو السكشن"><button class="image-remove" type="button">حذف الصورة</button></div>' : '')
+          + '</div></div>';
       }).join('');
       groups += '<div class="group"><div class="group-head"><h3>' + title + '</h3>'
         + '<span class="group-count" data-group-count="' + esc(s.id + ':' + g) + '">0 / ' + s[g].length + '</span></div>'
@@ -552,7 +564,7 @@ a.subject-head{text-decoration:none;color:inherit}
     var topic = cb.closest('.topic');
     var key = topic.getAttribute('data-key');
     var note = topic.querySelector('.note-field').value;
-    putEntry(key, cb.checked, note);
+    putEntry(key, cb.checked, note, getEntry(key).image);
     topic.classList.toggle('is-done', cb.checked);
     updateSubject(current);
     updateHome();
@@ -565,7 +577,7 @@ a.subject-head{text-decoration:none;color:inherit}
     clearTimeout(ta._saveTimer);
     ta._saveTimer = setTimeout(function(){
       var cb = topic.querySelector('.done-check');
-      putEntry(topic.getAttribute('data-key'), cb.checked, ta.value);
+      putEntry(topic.getAttribute('data-key'), cb.checked, ta.value, getEntry(topic.getAttribute('data-key')).image);
       topic.classList.toggle('has-note', !!ta.value.trim());
     }, 350);
   });
@@ -576,11 +588,27 @@ a.subject-head{text-decoration:none;color:inherit}
     clearTimeout(ta._saveTimer);
     var topic = ta.closest('.topic');
     var cb = topic.querySelector('.done-check');
-    putEntry(topic.getAttribute('data-key'), cb.checked, ta.value);
+    putEntry(topic.getAttribute('data-key'), cb.checked, ta.value, getEntry(topic.getAttribute('data-key')).image);
     topic.classList.toggle('has-note', !!ta.value.trim());
   });
 
   page.addEventListener('click', function(e){
+    var imageAdd = e.target.closest ? e.target.closest('.image-add') : null;
+    if (imageAdd) {
+      imageAdd.closest('.topic').querySelector('.image-input').click();
+      return;
+    }
+    var imageRemove = e.target.closest ? e.target.closest('.image-remove') : null;
+    if (imageRemove) {
+      var imageTopic = imageRemove.closest('.topic');
+      var imageCb = imageTopic.querySelector('.done-check');
+      var imageNote = imageTopic.querySelector('.note-field').value;
+      putEntry(imageTopic.getAttribute('data-key'), imageCb.checked, imageNote, '');
+      var imageWrap = imageTopic.querySelector('.topic-image-wrap');
+      if (imageWrap) imageWrap.remove();
+      imageTopic.classList.remove('has-image');
+      return;
+    }
     var btn = e.target.closest ? e.target.closest('.note-toggle') : null;
     if (!btn) return;
     var topic = btn.closest('.topic');
@@ -589,6 +617,58 @@ a.subject-head{text-decoration:none;color:inherit}
     topic.classList.toggle('note-open', open);
     btn.setAttribute('aria-expanded', String(open));
     if (open) { try { field.focus({ preventScroll: true }); } catch(err){ field.focus(); } }
+  });
+
+  page.addEventListener('change', function(e){
+    var input = e.target;
+    if (!input.classList || !input.classList.contains('image-input')) return;
+    var file = input.files && input.files[0];
+    if (!file) return;
+    if (!file.type || file.type.indexOf('image/') !== 0) {
+      alert('من فضلك اختار ملف صورة.');
+      input.value = '';
+      return;
+    }
+    var topic = input.closest('.topic');
+    var key = topic.getAttribute('data-key');
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        // تصغير الصورة لتقليل المساحة المستخدمة في تخزين المتصفح.
+        var maxSide = 1400, scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        var cb = topic.querySelector('.done-check');
+        var note = topic.querySelector('.note-field').value;
+        putEntry(key, cb.checked, note, dataUrl);
+        var oldWrap = topic.querySelector('.topic-image-wrap');
+        if (oldWrap) oldWrap.remove();
+        var wrap = document.createElement('div');
+        wrap.className = 'topic-image-wrap';
+        var preview = document.createElement('img');
+        preview.className = 'topic-image';
+        preview.alt = 'الصورة المرفقة بالمحاضرة أو السكشن';
+        preview.src = dataUrl;
+        var remove = document.createElement('button');
+        remove.className = 'image-remove';
+        remove.type = 'button';
+        remove.textContent = 'حذف الصورة';
+        wrap.appendChild(preview);
+        wrap.appendChild(remove);
+        topic.querySelector('.image-tools').appendChild(wrap);
+        topic.classList.add('has-image');
+        input.value = '';
+      };
+      img.onerror = function(){ alert('تعذر قراءة الصورة. جرّب صورة أخرى.'); input.value = ''; };
+      img.src = reader.result;
+    };
+    reader.onerror = function(){ alert('تعذر تحميل الصورة.'); input.value = ''; };
+    reader.readAsDataURL(file);
   });
 
   /* ---------- routing ---------- */
