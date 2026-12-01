@@ -3,8 +3,6 @@
 
 
 
-
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -90,12 +88,14 @@ h1 em{font-style:normal;color:#a8b9d3;font-size:.72em}
 .image-add,.image-remove{border:1px solid #3b5a77;border-radius:9px;background:#203852;color:#ffd2d7;padding:8px 11px;font:12px var(--font);cursor:pointer}
 .image-add:hover,.image-remove:hover,.image-toggle:hover{border-color:var(--accent);color:#fff}
 .image-input{display:none}
+.topic-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;width:100%;grid-column:1/-1}
+.topic-image-item{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:8px;border:1px solid #3b5a77;border-radius:11px;background:#0b1727}
 .image-toggle{width:34px;height:34px;display:grid;place-items:center;border:1px solid #3b5a77;border-radius:9px;background:#203852;color:#ffd2d7;cursor:pointer}
 .image-toggle svg{width:16px;height:16px;transition:transform .25s}
 .image-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}
-.topic-image-wrap{grid-column:1/-1;position:relative;margin-top:3px;padding:8px;border:1px solid #3b5a77;border-radius:11px;background:#0b1727}
+.topic-image-wrap{width:100%;min-width:0}
 .topic-image-wrap.collapsed{display:none}
-.topic-image{display:block;width:100%;max-height:440px;object-fit:contain;border-radius:7px;cursor:zoom-in}
+.topic-image{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:7px;cursor:zoom-in}
 .image-remove{margin-top:7px;color:#ffc2c8}
 .topic.has-image .image-add{border-color:var(--accent);color:#ffd9de}
 .image-lightbox{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:22px;background:#020711ed;cursor:zoom-out}
@@ -421,23 +421,75 @@ a.subject-head{text-decoration:none;color:inherit}
   })();
 
   var state = {};
+  var IMAGE_PREFIX = STORE_KEY + ':images:';
+  var imageMemory = {};
+  function readImages(key){
+    try {
+      var raw = window.localStorage.getItem(IMAGE_PREFIX + key);
+      if (raw) { var parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; }
+    } catch(e) {}
+    return Array.isArray(imageMemory[key]) ? imageMemory[key] : [];
+  }
+  function writeImages(key, images){
+    imageMemory[key] = images.slice();
+    try { window.localStorage.setItem(IMAGE_PREFIX + key, JSON.stringify(images)); return true; }
+    catch(e){ return false; }
+  }
+  function clearImages(){
+    imageMemory = {};
+    try {
+      var keys = [];
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var k = window.localStorage.key(i);
+        if (k && k.indexOf(IMAGE_PREFIX) === 0) keys.push(k);
+      }
+      keys.forEach(function(k){ window.localStorage.removeItem(k); });
+    } catch(e) {}
+  }
   function loadState(){
-    var raw = storage.read(), parsed = null;
+    var raw = storage.read(), parsed = null, migrated = false;
     try { parsed = raw ? JSON.parse(raw) : null; } catch(e){ parsed = null; }
     state = (parsed && typeof parsed === 'object') ? parsed : {};
+    // ترحيل الصور القديمة تلقائياً إلى تخزين منفصل حتى لا يعاد حفظها مع كل تعديل للنوتس.
+    var legacyImages = {};
+    Object.keys(state).forEach(function(key){
+      var entry = state[key];
+      if (entry && typeof entry === 'object' && typeof entry.image === 'string' && entry.image) {
+        legacyImages[key] = entry.image;
+        delete entry.image;
+        entry.hasImages = true;
+        migrated = true;
+      }
+    });
+    // نحذف الصور من سجل الملاحظات أولاً ثم ننقلها لمفاتيح منفصلة لتفادي تجاوز مساحة التخزين أثناء النقل.
+    if (migrated) persist();
+    Object.keys(legacyImages).forEach(function(key){
+      if (!readImages(key).length) writeImages(key, [legacyImages[key]]);
+    });
   }
   function persist(){ storage.write(JSON.stringify(state)); }
   function getEntry(key){
     var e = state[key];
     return (e && typeof e === 'object')
-      ? { done: !!e.done, note: typeof e.note === 'string' ? e.note : '', image: typeof e.image === 'string' ? e.image : '' }
-      : { done: false, note: '', image: '' };
+      ? { done: !!e.done, note: typeof e.note === 'string' ? e.note : '', hasImages: !!(e.hasImages || e.image) }
+      : { done: false, note: '', hasImages: false };
   }
-  function putEntry(key, done, note, image){
-    image = typeof image === 'string' ? image : getEntry(key).image;
-    if (!done && !String(note).trim() && !image) { delete state[key]; }
-    else { state[key] = { done: !!done, note: note, image: image }; }
+  function putEntry(key, done, note, hasImages){
+    hasImages = typeof hasImages === 'boolean' ? hasImages : getEntry(key).hasImages;
+    if (!done && !String(note).trim() && !hasImages) { delete state[key]; }
+    else { state[key] = { done: !!done, note: note, hasImages: hasImages }; }
     persist();
+  }
+  function imageItemHtml(src, index){
+    return '<div class="topic-image-item"><button class="image-toggle" type="button" aria-expanded="true" title="إخفاء الصورة" aria-label="إخفاء الصورة">' + CHEVRON + '</button>'
+      + '<div class="topic-image-wrap"><img class="topic-image" src="' + esc(src) + '" alt="الصورة المرفقة بالمحاضرة أو السكشن" title="اضغط لتكبير الصورة"><button class="image-remove" type="button" data-image-index="' + index + '">حذف الصورة</button></div></div>';
+  }
+  function renderTopicImages(topic, key){
+    var holder = topic.querySelector('.topic-images');
+    if (!holder) return;
+    var images = readImages(key);
+    holder.innerHTML = images.map(function(src, i){ return imageItemHtml(src, i); }).join('');
+    topic.classList.toggle('has-image', images.length > 0);
   }
 
   /* ---------- helpers ---------- */
@@ -517,13 +569,13 @@ a.subject-head{text-decoration:none;color:inherit}
       var topics = s[g].map(function(name, i){
         var key = s.id + ':' + g + ':' + i;
         var st = getEntry(key);
-        return '<div class="topic' + (st.done ? ' is-done' : '') + (st.note.trim() ? ' has-note' : '') + (st.image ? ' has-image' : '') + '" data-key="' + esc(key) + '">'
+        return '<div class="topic' + (st.done ? ' is-done' : '') + (st.note.trim() ? ' has-note' : '') + (st.hasImages ? ' has-image' : '') + '" data-key="' + esc(key) + '">'
           + '<label class="topic-label"><input class="done-check" type="checkbox"' + (st.done ? ' checked' : '') + '>'
           + '<span class="check-ui"></span><span class="topic-name">' + (i + 1) + '. ' + esc(name) + '</span></label>'
           + '<button class="note-toggle" type="button" aria-expanded="false" aria-label="إظهار الملاحظات" title="الملاحظات">' + CHEVRON + '</button>'
-          + '<textarea class="note-field' + ((st.note || st.image) ? ' show' : '') + '" rows="3" placeholder="اكتب هنا" dir="auto">' + esc(st.note) + '</textarea>'
-          + '<div class="image-tools"><button class="image-add" type="button">＋ إضافة صورة</button><input class="image-input" type="file" accept="image/*">'
-          + (st.image ? '<button class="image-toggle" type="button" aria-expanded="true" title="إخفاء أو إظهار الصورة" aria-label="إخفاء أو إظهار الصورة">' + CHEVRON + '</button><div class="topic-image-wrap"><img class="topic-image" src="' + esc(st.image) + '" alt="الصورة المرفقة بالمحاضرة أو السكشن" title="اضغط لتكبير الصورة"><button class="image-remove" type="button">حذف الصورة</button></div>' : '')
+          + '<textarea class="note-field' + ((st.note || st.hasImages) ? ' show' : '') + '" rows="3" placeholder="اكتب هنا" dir="auto">' + esc(st.note) + '</textarea>'
+          + '<div class="image-tools"><button class="image-add" type="button">＋ إضافة صورة</button><input class="image-input" type="file" accept="image/*" multiple>'
+          + '<div class="topic-images">' + (st.hasImages ? readImages(key).map(function(src, imageIndex){ return imageItemHtml(src, imageIndex); }).join('') : '') + '</div>'
           + '</div></div>';
       }).join('');
       groups += '<div class="group"><div class="group-head"><h3>' + title + '</h3>'
@@ -600,7 +652,7 @@ a.subject-head{text-decoration:none;color:inherit}
     var topic = cb.closest('.topic');
     var key = topic.getAttribute('data-key');
     var note = topic.querySelector('.note-field').value;
-    putEntry(key, cb.checked, note, getEntry(key).image);
+    putEntry(key, cb.checked, note, getEntry(key).hasImages);
     topic.classList.toggle('is-done', cb.checked);
     updateSubject(current);
     updateHome();
@@ -613,7 +665,7 @@ a.subject-head{text-decoration:none;color:inherit}
     clearTimeout(ta._saveTimer);
     ta._saveTimer = setTimeout(function(){
       var cb = topic.querySelector('.done-check');
-      putEntry(topic.getAttribute('data-key'), cb.checked, ta.value, getEntry(topic.getAttribute('data-key')).image);
+      putEntry(topic.getAttribute('data-key'), cb.checked, ta.value, getEntry(topic.getAttribute('data-key')).hasImages);
       topic.classList.toggle('has-note', !!ta.value.trim());
     }, 350);
   });
@@ -624,7 +676,7 @@ a.subject-head{text-decoration:none;color:inherit}
     clearTimeout(ta._saveTimer);
     var topic = ta.closest('.topic');
     var cb = topic.querySelector('.done-check');
-    putEntry(topic.getAttribute('data-key'), cb.checked, ta.value, getEntry(topic.getAttribute('data-key')).image);
+    putEntry(topic.getAttribute('data-key'), cb.checked, ta.value, getEntry(topic.getAttribute('data-key')).hasImages);
     topic.classList.toggle('has-note', !!ta.value.trim());
   });
 
@@ -636,11 +688,13 @@ a.subject-head{text-decoration:none;color:inherit}
     }
     var imageToggle = e.target.closest ? e.target.closest('.image-toggle') : null;
     if (imageToggle) {
-      var imageWrapToToggle = imageToggle.parentNode.querySelector('.topic-image-wrap');
+      var imageItem = imageToggle.closest('.topic-image-item');
+      var imageWrapToToggle = imageItem ? imageItem.querySelector('.topic-image-wrap') : null;
       if (imageWrapToToggle) {
         var imageExpanded = imageWrapToToggle.classList.toggle('collapsed') === false;
         imageToggle.setAttribute('aria-expanded', String(imageExpanded));
         imageToggle.title = imageExpanded ? 'إخفاء الصورة' : 'إظهار الصورة';
+        imageToggle.setAttribute('aria-label', imageToggle.title);
       }
       return;
     }
@@ -652,14 +706,15 @@ a.subject-head{text-decoration:none;color:inherit}
     var imageRemove = e.target.closest ? e.target.closest('.image-remove') : null;
     if (imageRemove) {
       var imageTopic = imageRemove.closest('.topic');
+      var imageKey = imageTopic.getAttribute('data-key');
+      var imageList = readImages(imageKey);
+      var removeIndex = Number(imageRemove.getAttribute('data-image-index'));
+      if (Number.isInteger(removeIndex) && removeIndex >= 0 && removeIndex < imageList.length) imageList.splice(removeIndex, 1);
+      writeImages(imageKey, imageList);
       var imageCb = imageTopic.querySelector('.done-check');
       var imageNote = imageTopic.querySelector('.note-field').value;
-      putEntry(imageTopic.getAttribute('data-key'), imageCb.checked, imageNote, '');
-      var imageWrap = imageTopic.querySelector('.topic-image-wrap');
-      var imageToggleButton = imageTopic.querySelector('.image-toggle');
-      if (imageWrap) imageWrap.remove();
-      if (imageToggleButton) imageToggleButton.remove();
-      imageTopic.classList.remove('has-image');
+      putEntry(imageKey, imageCb.checked, imageNote, imageList.length > 0);
+      renderTopicImages(imageTopic, imageKey);
       return;
     }
     var btn = e.target.closest ? e.target.closest('.note-toggle') : null;
@@ -675,61 +730,50 @@ a.subject-head{text-decoration:none;color:inherit}
   page.addEventListener('change', function(e){
     var input = e.target;
     if (!input.classList || !input.classList.contains('image-input')) return;
-    var file = input.files && input.files[0];
-    if (!file) return;
-    if (!file.type || file.type.indexOf('image/') !== 0) {
-      alert('من فضلك اختار ملف صورة.');
-      input.value = '';
-      return;
-    }
+    var files = Array.prototype.slice.call(input.files || []);
+    if (!files.length) return;
     var topic = input.closest('.topic');
     var key = topic.getAttribute('data-key');
-    var reader = new FileReader();
-    reader.onload = function(){
-      var img = new Image();
-      img.onload = function(){
-        // تصغير الصورة لتقليل المساحة المستخدمة في تخزين المتصفح.
-        var maxSide = 1400, scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        var canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-        var cb = topic.querySelector('.done-check');
-        var note = topic.querySelector('.note-field').value;
-        putEntry(key, cb.checked, note, dataUrl);
-        var oldWrap = topic.querySelector('.topic-image-wrap');
-        if (oldWrap) oldWrap.remove();
-        var wrap = document.createElement('div');
-        wrap.className = 'topic-image-wrap';
-        var preview = document.createElement('img');
-        preview.className = 'topic-image';
-        preview.alt = 'الصورة المرفقة بالمحاضرة أو السكشن';
-        preview.src = dataUrl;
-        var toggle = document.createElement('button');
-        toggle.className = 'image-toggle';
-        toggle.type = 'button';
-        toggle.setAttribute('aria-expanded', 'true');
-        toggle.title = 'إخفاء أو إظهار الصورة';
-        toggle.setAttribute('aria-label', 'إخفاء أو إظهار الصورة');
-        toggle.innerHTML = CHEVRON;
-        var remove = document.createElement('button');
-        remove.className = 'image-remove';
-        remove.type = 'button';
-        remove.textContent = 'حذف الصورة';
-        wrap.appendChild(preview);
-        wrap.appendChild(remove);
-        topic.querySelector('.image-tools').appendChild(toggle);
-        topic.querySelector('.image-tools').appendChild(wrap);
-        topic.classList.add('has-image');
-        input.value = '';
+    var fileIndex = 0;
+
+    // معالجة الصور واحدة تلو الأخرى لتقليل الضغط على المتصفح.
+    function processNext(){
+      if (fileIndex >= files.length) { input.value = ''; return; }
+      var file = files[fileIndex++];
+      if (!file.type || file.type.indexOf('image/') !== 0) {
+        alert('تم تجاهل ملف ليس صورة.');
+        processNext();
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(){
+        var img = new Image();
+        img.onload = function(){
+          // ضغط الصورة قبل التخزين: يقلل الحجم والتهنيج عند إضافة صور كثيرة.
+          var maxSide = 1000, scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          var dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          var images = readImages(key);
+          images.push(dataUrl);
+          var saved = writeImages(key, images);
+          var cb = topic.querySelector('.done-check');
+          var note = topic.querySelector('.note-field').value;
+          putEntry(key, cb.checked, note, true);
+          renderTopicImages(topic, key);
+          if (!saved) alert('المتصفح لم يستطع حفظ الصورة بسبب مساحة التخزين. جرّب صورة أصغر.');
+          processNext();
+        };
+        img.onerror = function(){ alert('تعذر قراءة إحدى الصور.'); processNext(); };
+        img.src = reader.result;
       };
-      img.onerror = function(){ alert('تعذر قراءة الصورة. جرّب صورة أخرى.'); input.value = ''; };
-      img.src = reader.result;
-    };
-    reader.onerror = function(){ alert('تعذر تحميل الصورة.'); input.value = ''; };
-    reader.readAsDataURL(file);
+      reader.onerror = function(){ alert('تعذر تحميل إحدى الصور.'); processNext(); };
+      reader.readAsDataURL(file);
+    }
+    processNext();
   });
 
   /* ---------- routing ---------- */
@@ -772,6 +816,7 @@ a.subject-head{text-decoration:none;color:inherit}
     if (!window.confirm('متأكد إنك عايز تمسح كل علامات الصح والملاحظات؟')) return;
     state = {};
     storage.write('{}');
+    clearImages();
     if (current) { showSubjectPage(current); }
     else { updateHome(); }
     updateHome();
