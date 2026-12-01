@@ -5,6 +5,10 @@
 
 
 
+
+
+
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -423,6 +427,39 @@ a.subject-head{text-decoration:none;color:inherit}
   })();
 
   var state = {};
+  // حفظ حالة فتح/إغلاق النوتات والصور بشكل مستقل عن بيانات المذاكرة.
+  var UI_STORE_KEY = STORE_KEY + ':ui-state';
+  var uiState = {};
+  try {
+    var savedUiState = window.localStorage.getItem(UI_STORE_KEY);
+    uiState = savedUiState ? JSON.parse(savedUiState) : {};
+    if (!uiState || typeof uiState !== 'object') uiState = {};
+  } catch(e) { uiState = {}; }
+  function getUiEntry(key){
+    var item = uiState[key];
+    return item && typeof item === 'object' ? item : {};
+  }
+  function saveUiState(){
+    try { window.localStorage.setItem(UI_STORE_KEY, JSON.stringify(uiState)); }
+    catch(e) {}
+  }
+  function setNoteOpen(key, isOpen){
+    var item = getUiEntry(key);
+    item.noteOpen = !!isOpen;
+    uiState[key] = item;
+    saveUiState();
+  }
+  function getImageCollapsed(key, index){
+    var item = getUiEntry(key);
+    return Array.isArray(item.imagesCollapsed) ? !!item.imagesCollapsed[index] : false;
+  }
+  function setImageCollapsed(key, index, isCollapsed){
+    var item = getUiEntry(key);
+    if (!Array.isArray(item.imagesCollapsed)) item.imagesCollapsed = [];
+    item.imagesCollapsed[index] = !!isCollapsed;
+    uiState[key] = item;
+    saveUiState();
+  }
   var IMAGE_PREFIX = STORE_KEY + ':images:';
   var imageMemory = {};
   function readImages(key){
@@ -482,15 +519,16 @@ a.subject-head{text-decoration:none;color:inherit}
     else { state[key] = { done: !!done, note: note, hasImages: hasImages }; }
     persist();
   }
-  function imageItemHtml(src, index){
-    return '<div class="topic-image-item"><button class="image-toggle" type="button" aria-expanded="true" title="إخفاء الصورة" aria-label="إخفاء الصورة">' + CHEVRON + '</button>'
-      + '<div class="topic-image-wrap"><img class="topic-image" src="' + esc(src) + '" alt="الصورة المرفقة بالمحاضرة أو السكشن" title="اضغط لتكبير الصورة"><button class="image-remove" type="button" data-image-index="' + index + '">حذف الصورة</button></div></div>';
+  function imageItemHtml(src, index, key){
+    var collapsed = getImageCollapsed(key, index);
+    return '<div class="topic-image-item"><button class="image-toggle" type="button" aria-expanded="' + (!collapsed) + '" title="' + (collapsed ? 'إظهار الصورة' : 'إخفاء الصورة') + '" aria-label="' + (collapsed ? 'إظهار الصورة' : 'إخفاء الصورة') + '">' + CHEVRON + '</button>'
+      + '<div class="topic-image-wrap' + (collapsed ? ' collapsed' : '') + '"><img class="topic-image" src="' + esc(src) + '" alt="الصورة المرفقة بالمحاضرة أو السكشن" title="اضغط لتكبير الصورة"><button class="image-remove" type="button" data-image-index="' + index + '">حذف الصورة</button></div></div>';
   }
   function renderTopicImages(topic, key){
     var holder = topic.querySelector('.topic-images');
     if (!holder) return;
     var images = readImages(key);
-    holder.innerHTML = images.map(function(src, i){ return imageItemHtml(src, i); }).join('');
+    holder.innerHTML = images.map(function(src, i){ return imageItemHtml(src, i, key); }).join('');
     topic.classList.toggle('has-image', images.length > 0);
   }
 
@@ -571,13 +609,16 @@ a.subject-head{text-decoration:none;color:inherit}
       var topics = s[g].map(function(name, i){
         var key = s.id + ':' + g + ':' + i;
         var st = getEntry(key);
-        return '<div class="topic' + (st.done ? ' is-done' : '') + (st.note.trim() ? ' has-note' : '') + (st.hasImages ? ' has-image' : '') + '" data-key="' + esc(key) + '">'
+        var ui = getUiEntry(key);
+        // أول مرة فقط نحافظ على السلوك السابق: إظهار النوت إذا كان بها محتوى.
+        var noteOpen = typeof ui.noteOpen === 'boolean' ? ui.noteOpen : !!(st.note || st.hasImages);
+        return '<div class="topic' + (st.done ? ' is-done' : '') + (st.note.trim() ? ' has-note' : '') + (st.hasImages ? ' has-image' : '') + (noteOpen ? ' note-open' : '') + '" data-key="' + esc(key) + '">'
           + '<label class="topic-label"><input class="done-check" type="checkbox"' + (st.done ? ' checked' : '') + '>'
           + '<span class="check-ui"></span><span class="topic-name">' + (i + 1) + '. ' + esc(name) + '</span></label>'
-          + '<button class="note-toggle" type="button" aria-expanded="false" aria-label="إظهار الملاحظات" title="الملاحظات">' + CHEVRON + '</button>'
-          + '<textarea class="note-field' + ((st.note || st.hasImages) ? ' show' : '') + '" rows="3" placeholder="اكتب هنا" dir="auto">' + esc(st.note) + '</textarea>'
+          + '<button class="note-toggle" type="button" aria-expanded="' + noteOpen + '" aria-label="' + (noteOpen ? 'إخفاء الملاحظات' : 'إظهار الملاحظات') + '" title="الملاحظات">' + CHEVRON + '</button>'
+          + '<textarea class="note-field' + (noteOpen ? ' show' : '') + '" rows="3" placeholder="اكتب هنا" dir="auto">' + esc(st.note) + '</textarea>'
           + '<div class="image-tools"><button class="image-add" type="button">＋ إضافة صورة</button><input class="image-input" type="file" accept="image/*" multiple>'
-          + '<div class="topic-images">' + (st.hasImages ? readImages(key).map(function(src, imageIndex){ return imageItemHtml(src, imageIndex); }).join('') : '') + '</div>'
+          + '<div class="topic-images">' + (st.hasImages ? readImages(key).map(function(src, imageIndex){ return imageItemHtml(src, imageIndex, key); }).join('') : '') + '</div>'
           + '</div></div>';
       }).join('');
       groups += '<div class="group"><div class="group-head"><h3>' + title + '</h3>'
@@ -697,6 +738,10 @@ a.subject-head{text-decoration:none;color:inherit}
         imageToggle.setAttribute('aria-expanded', String(imageExpanded));
         imageToggle.title = imageExpanded ? 'إخفاء الصورة' : 'إظهار الصورة';
         imageToggle.setAttribute('aria-label', imageToggle.title);
+        var imageTopicForToggle = imageToggle.closest('.topic');
+        var imageKeyForToggle = imageTopicForToggle.getAttribute('data-key');
+        var imageIndexForToggle = Array.prototype.indexOf.call(imageItem.parentNode.children, imageItem);
+        setImageCollapsed(imageKeyForToggle, imageIndexForToggle, !imageExpanded);
       }
       return;
     }
@@ -712,6 +757,12 @@ a.subject-head{text-decoration:none;color:inherit}
       var imageList = readImages(imageKey);
       var removeIndex = Number(imageRemove.getAttribute('data-image-index'));
       if (Number.isInteger(removeIndex) && removeIndex >= 0 && removeIndex < imageList.length) imageList.splice(removeIndex, 1);
+      var imageUi = getUiEntry(imageKey);
+      if (Array.isArray(imageUi.imagesCollapsed)) {
+        imageUi.imagesCollapsed.splice(removeIndex, 1);
+        uiState[imageKey] = imageUi;
+        saveUiState();
+      }
       writeImages(imageKey, imageList);
       var imageCb = imageTopic.querySelector('.done-check');
       var imageNote = imageTopic.querySelector('.note-field').value;
@@ -726,6 +777,8 @@ a.subject-head{text-decoration:none;color:inherit}
     var open = field.classList.toggle('show');
     topic.classList.toggle('note-open', open);
     btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'إخفاء الملاحظات' : 'إظهار الملاحظات');
+    setNoteOpen(topic.getAttribute('data-key'), open);
     if (open) { try { field.focus({ preventScroll: true }); } catch(err){ field.focus(); } }
   });
 
