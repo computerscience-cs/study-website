@@ -88,12 +88,20 @@ h1 em{font-style:normal;color:#a8b9d3;font-size:.72em}
 .note-field:focus{border-color:var(--accent)}
 .image-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;grid-column:1/-1}
 .image-add,.image-remove{border:1px solid #3b5a77;border-radius:9px;background:#203852;color:#ffd2d7;padding:8px 11px;font:12px var(--font);cursor:pointer}
-.image-add:hover,.image-remove:hover{border-color:var(--accent);color:#fff}
+.image-add:hover,.image-remove:hover,.image-toggle:hover{border-color:var(--accent);color:#fff}
 .image-input{display:none}
+.image-toggle{width:34px;height:34px;display:grid;place-items:center;border:1px solid #3b5a77;border-radius:9px;background:#203852;color:#ffd2d7;cursor:pointer}
+.image-toggle svg{width:16px;height:16px;transition:transform .25s}
+.image-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}
 .topic-image-wrap{grid-column:1/-1;position:relative;margin-top:3px;padding:8px;border:1px solid #3b5a77;border-radius:11px;background:#0b1727}
-.topic-image{display:block;width:100%;max-height:440px;object-fit:contain;border-radius:7px}
+.topic-image-wrap.collapsed{display:none}
+.topic-image{display:block;width:100%;max-height:440px;object-fit:contain;border-radius:7px;cursor:zoom-in}
 .image-remove{margin-top:7px;color:#ffc2c8}
 .topic.has-image .image-add{border-color:var(--accent);color:#ffd9de}
+.image-lightbox{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:22px;background:#020711ed;cursor:zoom-out}
+.image-lightbox.open{display:flex}
+.image-lightbox img{display:block;max-width:min(96vw,1400px);max-height:88vh;object-fit:contain;border-radius:10px;box-shadow:0 20px 70px #000a;cursor:default}
+.image-lightbox-close{position:absolute;top:16px;left:16px;width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#18283dcc;color:#fff;font-size:25px;cursor:pointer}
 .footer-mark{margin:0 auto 8px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,var(--accent),#ff8f6b);color:#2b0a12;font:700 17px var(--mono)}
 footer{text-align:center;padding:34px 10px calc(10px + env(safe-area-inset-bottom));color:#d8e5f3}
 footer>b{font-size:18px}
@@ -515,7 +523,7 @@ a.subject-head{text-decoration:none;color:inherit}
           + '<button class="note-toggle" type="button" aria-expanded="false" aria-label="إظهار الملاحظات" title="الملاحظات">' + CHEVRON + '</button>'
           + '<textarea class="note-field' + ((st.note || st.image) ? ' show' : '') + '" rows="3" placeholder="اكتب هنا" dir="auto">' + esc(st.note) + '</textarea>'
           + '<div class="image-tools"><button class="image-add" type="button">＋ إضافة صورة</button><input class="image-input" type="file" accept="image/*">'
-          + (st.image ? '<div class="topic-image-wrap"><img class="topic-image" src="' + esc(st.image) + '" alt="الصورة المرفقة بالمحاضرة أو السكشن"><button class="image-remove" type="button">حذف الصورة</button></div>' : '')
+          + (st.image ? '<button class="image-toggle" type="button" aria-expanded="true" title="إخفاء أو إظهار الصورة" aria-label="إخفاء أو إظهار الصورة">' + CHEVRON + '</button><div class="topic-image-wrap"><img class="topic-image" src="' + esc(st.image) + '" alt="الصورة المرفقة بالمحاضرة أو السكشن" title="اضغط لتكبير الصورة"><button class="image-remove" type="button">حذف الصورة</button></div>' : '')
           + '</div></div>';
       }).join('');
       groups += '<div class="group"><div class="group-head"><h3>' + title + '</h3>'
@@ -558,6 +566,34 @@ a.subject-head{text-decoration:none;color:inherit}
     });
   }
 
+  var imageLightbox = null;
+  function openImageLightbox(src, alt){
+    if (!imageLightbox) {
+      imageLightbox = document.createElement('div');
+      imageLightbox.className = 'image-lightbox';
+      imageLightbox.setAttribute('role', 'dialog');
+      imageLightbox.setAttribute('aria-modal', 'true');
+      imageLightbox.innerHTML = '<button class="image-lightbox-close" type="button" aria-label="إغلاق">×</button><img alt="">';
+      document.body.appendChild(imageLightbox);
+      imageLightbox.addEventListener('click', function(ev){
+        if (ev.target === imageLightbox || ev.target.closest('.image-lightbox-close')) closeImageLightbox();
+      });
+    }
+    var enlarged = imageLightbox.querySelector('img');
+    enlarged.src = src;
+    enlarged.alt = alt || 'الصورة المكبرة';
+    imageLightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeImageLightbox(){
+    if (!imageLightbox) return;
+    imageLightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape') closeImageLightbox();
+  });
+
   page.addEventListener('change', function(e){
     var cb = e.target;
     if (!cb.classList || !cb.classList.contains('done-check')) return;
@@ -598,6 +634,21 @@ a.subject-head{text-decoration:none;color:inherit}
       imageAdd.closest('.topic').querySelector('.image-input').click();
       return;
     }
+    var imageToggle = e.target.closest ? e.target.closest('.image-toggle') : null;
+    if (imageToggle) {
+      var imageWrapToToggle = imageToggle.parentNode.querySelector('.topic-image-wrap');
+      if (imageWrapToToggle) {
+        var imageExpanded = imageWrapToToggle.classList.toggle('collapsed') === false;
+        imageToggle.setAttribute('aria-expanded', String(imageExpanded));
+        imageToggle.title = imageExpanded ? 'إخفاء الصورة' : 'إظهار الصورة';
+      }
+      return;
+    }
+    var imagePreview = e.target.closest ? e.target.closest('.topic-image') : null;
+    if (imagePreview) {
+      openImageLightbox(imagePreview.src, imagePreview.alt);
+      return;
+    }
     var imageRemove = e.target.closest ? e.target.closest('.image-remove') : null;
     if (imageRemove) {
       var imageTopic = imageRemove.closest('.topic');
@@ -605,7 +656,9 @@ a.subject-head{text-decoration:none;color:inherit}
       var imageNote = imageTopic.querySelector('.note-field').value;
       putEntry(imageTopic.getAttribute('data-key'), imageCb.checked, imageNote, '');
       var imageWrap = imageTopic.querySelector('.topic-image-wrap');
+      var imageToggleButton = imageTopic.querySelector('.image-toggle');
       if (imageWrap) imageWrap.remove();
+      if (imageToggleButton) imageToggleButton.remove();
       imageTopic.classList.remove('has-image');
       return;
     }
@@ -654,12 +707,20 @@ a.subject-head{text-decoration:none;color:inherit}
         preview.className = 'topic-image';
         preview.alt = 'الصورة المرفقة بالمحاضرة أو السكشن';
         preview.src = dataUrl;
+        var toggle = document.createElement('button');
+        toggle.className = 'image-toggle';
+        toggle.type = 'button';
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.title = 'إخفاء أو إظهار الصورة';
+        toggle.setAttribute('aria-label', 'إخفاء أو إظهار الصورة');
+        toggle.innerHTML = CHEVRON;
         var remove = document.createElement('button');
         remove.className = 'image-remove';
         remove.type = 'button';
         remove.textContent = 'حذف الصورة';
         wrap.appendChild(preview);
         wrap.appendChild(remove);
+        topic.querySelector('.image-tools').appendChild(toggle);
         topic.querySelector('.image-tools').appendChild(wrap);
         topic.classList.add('has-image');
         input.value = '';
