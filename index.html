@@ -2,10 +2,6 @@
 
 
 
-
-
-
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -53,6 +49,23 @@ h1 em{font-style:normal;color:#a8b9d3;font-size:.72em}
 .stats b{color:#fff}
 .section-title{margin-bottom:15px}
 .course-count{font:600 10px var(--mono);letter-spacing:1px}
+.grades-panel{padding:21px 23px;margin:0 0 30px;background:linear-gradient(125deg,#142a40,#172238 65%,#301b2b)}
+.grades-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.grades-heading h2{font-size:20px;margin:3px 0}
+.grades-total-label{border:1px solid #66809b55;background:#0c1c2d77;border-radius:30px;padding:6px 11px;color:#e6c9cf;font-size:11px;white-space:nowrap}
+.grades-student{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:17px}
+.grades-student label{display:flex;flex-direction:column;gap:7px;color:#dce8f6;font-size:12px}
+.grades-student input,.grade-input{width:100%;min-width:0;border:1px solid #3b5a77;border-radius:10px;background:#0b1727;color:#eef5ff;padding:10px 11px;font:13px var(--font);outline:none}
+.grades-student input:focus,.grade-input:focus{border-color:var(--accent)}
+.grade-list{display:grid;gap:9px}
+.grade-row{display:grid;grid-template-columns:minmax(0,1.5fr) 82px minmax(90px,1fr);align-items:center;gap:13px;padding:10px 12px;border:1px solid #2b4562;border-radius:12px;background:#1a304a}
+.grade-row>label{font-size:12px;font-weight:700;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.grade-row>label small{display:block;color:var(--muted);font-weight:400;font-size:10px;margin-top:2px}
+.grade-input{text-align:center;padding:8px 5px;direction:ltr}
+.grade-result{display:flex;flex-direction:column;gap:6px;min-width:0}
+.grade-result b{font:700 12px var(--mono);color:var(--accent);direction:ltr;text-align:left}
+.grade-progress{height:7px;border-radius:20px;background:#263d53;overflow:hidden}
+.grade-progress span{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#c9203a,#ff8f6b);transition:width .25s}
 .subjects{display:grid;gap:13px}
 .subject{overflow:hidden;transition:border-color .2s,transform .2s}
 .subject:hover{border-color:#557897;transform:translateY(-1px)}
@@ -111,6 +124,7 @@ footer>b{font-size:18px}
 footer p{color:var(--muted);font-size:12px}
 #reset{border:1px solid #52647a;background:#17263a;color:#c6d3e2;border-radius:9px;padding:8px 13px;font:12px var(--font);cursor:pointer;margin-top:6px}
 #reset:hover{border-color:#e58e8e;color:#ffb3b3}
+@media(max-width:650px){.grades-panel{padding:17px 14px}.grade-row{grid-template-columns:minmax(0,1fr) 70px;gap:9px}.grade-result{grid-column:1/-1;display:grid;grid-template-columns:42px 1fr;align-items:center}.grades-student{gap:8px}}
 @media(max-width:650px){.shell{width:min(100% - 22px,980px);margin:16px auto 35px}
 .signature{position:static;width:max-content;max-width:100%;margin:12px auto 0;flex-direction:row;padding:7px 12px}
 .signature small{display:none}
@@ -245,6 +259,25 @@ a.subject-head{text-decoration:none;color:inherit}
         <div class="stats"><span>خلصت <b id="overall-done">0</b> من <b id="overall-total">0</b></span><span>متبقي <b id="overall-remaining">0</b></span></div>
       </section>
 
+      <section class="grades-panel panel" aria-labelledby="grades-title">
+        <div class="grades-heading">
+          <div><span class="eyebrow">MIDTERM RESULTS</span><h2 id="grades-title">درجات الميد ترم</h2></div>
+          <span class="grades-total-label">كل مادة من 25</span>
+        </div>
+        <div class="grades-student">
+          <label>الاسم<input id="student-name" type="text" placeholder="اكتب اسمك" autocomplete="name"></label>
+          <label>رقم الجلوس<input id="student-seat" type="text" placeholder="اكتب رقم الجلوس" inputmode="numeric"></label>
+        </div>
+        <div class="grade-list">
+          <div class="grade-row" data-grade="cs"><label for="grade-cs">CS <small>من 25</small></label><input id="grade-cs" class="grade-input" type="number" min="0" max="25" step="0.5" placeholder="—"><div class="grade-result"><b id="grade-cs-percent">0%</b><div class="grade-progress"><span id="grade-cs-fill"></span></div></div></div>
+          <div class="grade-row" data-grade="information"><label for="grade-information">Information system <small>من 25</small></label><input id="grade-information" class="grade-input" type="number" min="0" max="25" step="0.5" placeholder="—"><div class="grade-result"><b id="grade-information-percent">0%</b><div class="grade-progress"><span id="grade-information-fill"></span></div></div></div>
+          <div class="grade-row" data-grade="discrete"><label for="grade-discrete">Discrete Mathematic <small>من 25</small></label><input id="grade-discrete" class="grade-input" type="number" min="0" max="25" step="0.5" placeholder="—"><div class="grade-result"><b id="grade-discrete-percent">0%</b><div class="grade-progress"><span id="grade-discrete-fill"></span></div></div></div>
+          <div class="grade-row" data-grade="math1"><label for="grade-math1">Math 1 <small>من 25</small></label><input id="grade-math1" class="grade-input" type="number" min="0" max="25" step="0.5" placeholder="—"><div class="grade-result"><b id="grade-math1-percent">0%</b><div class="grade-progress"><span id="grade-math1-fill"></span></div></div></div>
+          <div class="grade-row" data-grade="english"><label for="grade-english">English <small>من 25</small></label><input id="grade-english" class="grade-input" type="number" min="0" max="25" step="0.5" placeholder="—"><div class="grade-result"><b id="grade-english-percent">0%</b><div class="grade-progress"><span id="grade-english-fill"></span></div></div></div>
+          <div class="grade-row" data-grade="probability"><label for="grade-probability">Probability and statistics <small>من 25</small></label><input id="grade-probability" class="grade-input" type="number" min="0" max="25" step="0.5" placeholder="—"><div class="grade-result"><b id="grade-probability-percent">0%</b><div class="grade-progress"><span id="grade-probability-fill"></span></div></div></div>
+        </div>
+      </section>
+
       <div class="section-title"><div><span class="eyebrow">YOUR COURSES</span><h2>المواد الدراسية</h2></div><span class="course-count" id="course-count">06 SUBJECTS</span></div>
       <section id="subjects" class="subjects"></section>
     </section>
@@ -281,7 +314,9 @@ a.subject-head{text-decoration:none;color:inherit}
    "sequences",
    "Relations and functions",
    "Mathematical induction",
-   "graph and its representations"
+   "graph and its representations",
+   "lecture7",
+   "lecture8"
   ],
   "sections": [
    "Number systems",
@@ -304,7 +339,9 @@ a.subject-head{text-decoration:none;color:inherit}
    "What is python",
    "Type of data",
    "Lecture 5",
-   "Lecture 6"
+   "Lecture 6",
+   "lecture7",
+   "lecture8"
   ],
   "sections": [
    "Excel",
@@ -368,7 +405,8 @@ a.subject-head{text-decoration:none;color:inherit}
    "Counting Techniques (section 3 probability)",
    "Probability Rules (section 4 probability)",
    "section 5 (probability)",
-   "Review section 6 (probability)"
+   "Review section 6 (probability)",
+   "section 7 (probability)"
   ]
  },
  {
@@ -388,12 +426,57 @@ a.subject-head{text-decoration:none;color:inherit}
    "Section 3",
    "Section 4",
    "Section 5",
-   "section6"
+   "section6",
+   "section 7",
+   "section 8"
   ]
  }
 ];
 
   var STORE_KEY = 'tanta-cs-study-site-v1';
+  var GRADES_KEY = 'tanta-cs-midterm-grades-v1';
+  var GRADE_FIELDS = ['student-name','student-seat','grade-cs','grade-information','grade-discrete','grade-math1','grade-english','grade-probability'];
+
+  function loadGrades(){
+    var saved = {};
+    try { saved = JSON.parse(window.localStorage.getItem(GRADES_KEY) || '{}') || {}; } catch(e) { saved = {}; }
+    GRADE_FIELDS.forEach(function(id){
+      var field = document.getElementById(id);
+      if (field && saved[id] !== undefined) field.value = saved[id];
+    });
+    updateGradePercentages();
+  }
+  function saveGrades(){
+    var saved = {};
+    GRADE_FIELDS.forEach(function(id){
+      var field = document.getElementById(id);
+      if (field) saved[id] = field.value;
+    });
+    try { window.localStorage.setItem(GRADES_KEY, JSON.stringify(saved)); } catch(e) {}
+  }
+  function updateGradePercentages(){
+    ['cs','information','discrete','math1','english','probability'].forEach(function(id){
+      var input = document.getElementById('grade-' + id);
+      var value = input && input.value !== '' ? Number(input.value) : 0;
+      if (!Number.isFinite(value)) value = 0;
+      value = Math.max(0, Math.min(25, value));
+      var percentage = Math.round(value / 25 * 100);
+      var label = document.getElementById('grade-' + id + '-percent');
+      var fill = document.getElementById('grade-' + id + '-fill');
+      if (label) label.textContent = percentage + '%';
+      if (fill) fill.style.width = percentage + '%';
+    });
+  }
+  var gradesPanel = document.querySelector('.grades-panel');
+  if (gradesPanel){
+    gradesPanel.addEventListener('input', function(e){
+      if (e.target && (e.target.classList.contains('grade-input') || GRADE_FIELDS.indexOf(e.target.id) !== -1)){
+        updateGradePercentages();
+        saveGrades();
+      }
+    });
+    gradesPanel.addEventListener('change', saveGrades);
+  }
 
   var ICONS = {
     discrete: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6.5" r="2.3"/><circle cx="18" cy="6.5" r="2.3"/><circle cx="12" cy="17.5" r="2.3"/><path d="M8.3 6.5h7.4M7.2 8.6l3.6 6.9M16.8 8.6l-3.6 6.9"/></svg>',
@@ -885,6 +968,7 @@ a.subject-head{text-decoration:none;color:inherit}
 
   /* ---------- boot ---------- */
   loadState();
+  loadGrades();
   if (!storage.available()) {
     var warn = document.getElementById('storage-warn');
     if (warn) warn.hidden = false;
