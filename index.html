@@ -3,6 +3,7 @@
 
 
 
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -55,6 +56,10 @@ h1 em{font-style:normal;color:#a8b9d3;font-size:.72em}
 .todo-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
 .todo-heading h2{font-size:20px;line-height:1.6;margin:3px 0}
 .todo-count{border:1px solid #66809b55;background:#0c1c2d77;border-radius:30px;padding:6px 11px;color:#e6c9cf;font:11px var(--mono);white-space:nowrap}
+.todo-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 7px;color:var(--muted);font-size:11px}
+.todo-progress-heading strong{font:700 13px var(--mono);color:var(--accent)}
+.todo-progress{height:10px;border-radius:30px;background:#263d53;overflow:hidden;margin:0 0 15px}
+.todo-progress span{display:block;height:100%;width:0;border-radius:30px;background:linear-gradient(90deg,#c9203a,#ff8f6b);transition:width .25s ease}
 .todo-form{display:flex;gap:9px;margin-bottom:13px}
 .todo-input{flex:1;min-width:0;border:1px solid #3b5a77;border-radius:11px;background:#0b1727;color:#eef5ff;padding:11px 12px;font:13px var(--font);outline:none}
 .todo-input:focus{border-color:var(--accent)}
@@ -238,20 +243,6 @@ a.subject-head{text-decoration:none;color:inherit}
   <main class="shell">
 
     <section id="view-home">
-    <section class="todo-panel panel" aria-labelledby="todo-title">
-      <div class="todo-heading">
-        <div><span class="eyebrow">TODAY'S PLAN</span><h2 id="todo-title">اتفضل يا بشمهندس هنعمل ايه النهارده</h2></div>
-        <span class="todo-count" id="todo-count">0 / 0</span>
-      </div>
-      <form class="todo-form" id="todo-form">
-        <input class="todo-input" id="todo-input" type="text" placeholder="اكتب المهمة اللي عايز تنجزها..." autocomplete="off" aria-label="مهمة جديدة">
-        <button class="todo-add" type="submit">+ إضافة</button>
-      </form>
-      <div class="todo-list" id="todo-list" aria-live="polite">
-        <div class="todo-empty">لسه مفيش مهام، اكتب أول مهمة وابدأ 💪</div>
-      </div>
-    </section>
-
       <header class="hero">
         <div class="hero-mark">&lt;/&gt;</div>
         <div class="hero-text">
@@ -298,6 +289,22 @@ a.subject-head{text-decoration:none;color:inherit}
         <div class="progress"><span id="overall-fill"></span></div>
         <div class="stats"><span>خلصت <b id="overall-done">0</b> من <b id="overall-total">0</b></span><span>متبقي <b id="overall-remaining">0</b></span></div>
       </section>
+
+    <section class="todo-panel panel" aria-labelledby="todo-title">
+      <div class="todo-heading">
+        <div><span class="eyebrow">TODAY'S PLAN</span><h2 id="todo-title">اتفضل يا بشمهندس هنعمل ايه النهارده</h2></div>
+        <span class="todo-count" id="todo-count">0 / 0</span>
+      </div>
+      <div class="todo-progress-heading"><span>نسبة إنجاز المهام</span><strong id="todo-percent">0%</strong></div>
+      <div class="todo-progress" role="progressbar" aria-label="نسبة إنجاز المهام" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="todo-progress-fill"></span></div>
+      <form class="todo-form" id="todo-form">
+        <input class="todo-input" id="todo-input" type="text" placeholder="اكتب المهمة اللي عايز تنجزها..." autocomplete="off" aria-label="مهمة جديدة">
+        <button class="todo-add" type="submit">+ إضافة</button>
+      </form>
+      <div class="todo-list" id="todo-list" aria-live="polite">
+        <div class="todo-empty">لسه مفيش مهام، اكتب أول مهمة وابدأ 💪</div>
+      </div>
+    </section>
 
       <section class="grades-panel panel" aria-labelledby="grades-title">
         <div class="grades-heading">
@@ -688,6 +695,9 @@ a.subject-head{text-decoration:none;color:inherit}
   var todoInput = document.getElementById('todo-input');
   var todoList = document.getElementById('todo-list');
   var todoCount = document.getElementById('todo-count');
+  var todoPercent = document.getElementById('todo-percent');
+  var todoProgressFill = document.getElementById('todo-progress-fill');
+  var todoProgress = document.querySelector('.todo-progress[role="progressbar"]');
 
   function loadTodos(){
     try {
@@ -704,7 +714,11 @@ a.subject-head{text-decoration:none;color:inherit}
   function renderTodos(){
     if (!todoList) return;
     var completed = todoItems.filter(function(item){ return !!item.done; }).length;
+    var percentage = todoItems.length ? Math.round(completed / todoItems.length * 100) : 0;
     if (todoCount) todoCount.textContent = completed + ' / ' + todoItems.length;
+    if (todoPercent) todoPercent.textContent = percentage + '%';
+    if (todoProgressFill) todoProgressFill.style.width = percentage + '%';
+    if (todoProgress) todoProgress.setAttribute('aria-valuenow', String(percentage));
     if (!todoItems.length){
       todoList.innerHTML = '<div class="todo-empty">لسه مفيش مهام، اكتب أول مهمة وابدأ 💪</div>';
       return;
