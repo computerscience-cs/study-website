@@ -3,7 +3,6 @@
 
 
 
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -51,6 +50,24 @@ h1 em{font-style:normal;color:#a8b9d3;font-size:.72em}
 .stats b{color:#fff}
 .section-title{margin-bottom:15px}
 .course-count{font:600 10px var(--mono);letter-spacing:1px}
+
+.todo-panel{padding:21px 23px;margin:0 0 20px;background:linear-gradient(125deg,#172b43,#172238 62%,#2c1c30);border-color:#45627f}
+.todo-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.todo-heading h2{font-size:20px;line-height:1.6;margin:3px 0}
+.todo-count{border:1px solid #66809b55;background:#0c1c2d77;border-radius:30px;padding:6px 11px;color:#e6c9cf;font:11px var(--mono);white-space:nowrap}
+.todo-form{display:flex;gap:9px;margin-bottom:13px}
+.todo-input{flex:1;min-width:0;border:1px solid #3b5a77;border-radius:11px;background:#0b1727;color:#eef5ff;padding:11px 12px;font:13px var(--font);outline:none}
+.todo-input:focus{border-color:var(--accent)}
+.todo-add{border:0;border-radius:11px;padding:0 17px;background:linear-gradient(135deg,var(--accent),#ff8f6b);color:#2b0a12;font:700 13px var(--font);cursor:pointer;white-space:nowrap}
+.todo-list{display:grid;gap:8px}
+.todo-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #2b4562;border-radius:11px;background:#1a304a;min-width:0}
+.todo-check{width:18px;height:18px;flex:none;accent-color:var(--accent);cursor:pointer}
+.todo-text{flex:1;min-width:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.todo-item.completed .todo-text{text-decoration:line-through;color:#91a3b9;opacity:.8}
+.todo-delete{flex:none;border:1px solid #74404b;border-radius:8px;background:#3a1c29;color:#ffc2c8;padding:5px 9px;font:11px var(--font);cursor:pointer}
+.todo-empty{padding:13px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed #3b5672;border-radius:11px}
+@media(max-width:650px){.todo-panel{padding:17px 14px}.todo-heading h2{font-size:17px}.todo-add{padding:0 12px}}
+
 .grades-panel{padding:21px 23px;margin:0 0 30px;background:linear-gradient(125deg,#142a40,#172238 65%,#301b2b)}
 .grades-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
 .grades-heading h2{font-size:20px;margin:3px 0}
@@ -221,6 +238,20 @@ a.subject-head{text-decoration:none;color:inherit}
   <main class="shell">
 
     <section id="view-home">
+    <section class="todo-panel panel" aria-labelledby="todo-title">
+      <div class="todo-heading">
+        <div><span class="eyebrow">TODAY'S PLAN</span><h2 id="todo-title">اتفضل يا بشمهندس هنعمل ايه النهارده</h2></div>
+        <span class="todo-count" id="todo-count">0 / 0</span>
+      </div>
+      <form class="todo-form" id="todo-form">
+        <input class="todo-input" id="todo-input" type="text" placeholder="اكتب المهمة اللي عايز تنجزها..." autocomplete="off" aria-label="مهمة جديدة">
+        <button class="todo-add" type="submit">+ إضافة</button>
+      </form>
+      <div class="todo-list" id="todo-list" aria-live="polite">
+        <div class="todo-empty">لسه مفيش مهام، اكتب أول مهمة وابدأ 💪</div>
+      </div>
+    </section>
+
       <header class="hero">
         <div class="hero-mark">&lt;/&gt;</div>
         <div class="hero-text">
@@ -649,6 +680,76 @@ a.subject-head{text-decoration:none;color:inherit}
   function esc(s){
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
+
+  /* ---------- daily to-do list ---------- */
+  var TODO_KEY = 'tanta-cs-daily-todo-v1';
+  var todoItems = [];
+  var todoForm = document.getElementById('todo-form');
+  var todoInput = document.getElementById('todo-input');
+  var todoList = document.getElementById('todo-list');
+  var todoCount = document.getElementById('todo-count');
+
+  function loadTodos(){
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(TODO_KEY) || '[]');
+      todoItems = Array.isArray(saved) ? saved.filter(function(item){
+        return item && typeof item.text === 'string';
+      }) : [];
+    } catch(e) { todoItems = []; }
+    renderTodos();
+  }
+  function saveTodos(){
+    try { window.localStorage.setItem(TODO_KEY, JSON.stringify(todoItems)); } catch(e) {}
+  }
+  function renderTodos(){
+    if (!todoList) return;
+    var completed = todoItems.filter(function(item){ return !!item.done; }).length;
+    if (todoCount) todoCount.textContent = completed + ' / ' + todoItems.length;
+    if (!todoItems.length){
+      todoList.innerHTML = '<div class="todo-empty">لسه مفيش مهام، اكتب أول مهمة وابدأ 💪</div>';
+      return;
+    }
+    todoList.innerHTML = todoItems.map(function(item, index){
+      return '<div class="todo-item' + (item.done ? ' completed' : '') + '" data-todo-index="' + index + '">'
+        + '<input class="todo-check" type="checkbox" aria-label="تحديد المهمة كمكتملة"' + (item.done ? ' checked' : '') + '>'
+        + '<span class="todo-text">' + esc(item.text) + '</span>'
+        + '<button class="todo-delete" type="button" data-todo-delete="' + index + '">حذف</button>'
+        + '</div>';
+    }).join('');
+  }
+  if (todoForm){
+    todoForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      var value = todoInput.value.trim();
+      if (!value) { todoInput.focus(); return; }
+      todoItems.push({text:value, done:false});
+      saveTodos();
+      renderTodos();
+      todoInput.value = '';
+      todoInput.focus();
+    });
+  }
+  if (todoList){
+    todoList.addEventListener('change', function(e){
+      if (!e.target.classList.contains('todo-check')) return;
+      var item = e.target.closest('.todo-item');
+      var index = Number(item.getAttribute('data-todo-index'));
+      if (!todoItems[index]) return;
+      todoItems[index].done = e.target.checked;
+      saveTodos();
+      renderTodos();
+    });
+    todoList.addEventListener('click', function(e){
+      var button = e.target.closest('[data-todo-delete]');
+      if (!button) return;
+      var index = Number(button.getAttribute('data-todo-delete'));
+      if (index < 0 || index >= todoItems.length) return;
+      todoItems.splice(index, 1);
+      saveTodos();
+      renderTodos();
+    });
+  }
+
   function byId(id){
     for (var i = 0; i < SUBJECTS.length; i++) if (SUBJECTS[i].id === id) return SUBJECTS[i];
     return null;
@@ -999,6 +1100,7 @@ a.subject-head{text-decoration:none;color:inherit}
   /* ---------- boot ---------- */
   loadState();
   loadGrades();
+  loadTodos();
   if (!storage.available()) {
     var warn = document.getElementById('storage-warn');
     if (warn) warn.hidden = false;
