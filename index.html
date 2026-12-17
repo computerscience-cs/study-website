@@ -273,21 +273,29 @@ a.subject-head{text-decoration:none;color:inherit}
 
 .storage-warn{margin:10px auto 0;max-width:520px;font-size:11px;line-height:1.7;color:#ffc2c8;background:#2a1119;border:1px solid #8c2739;border-radius:10px;padding:8px 10px}
 
-/* --- fixed final-exam countdown --- */
-.final-countdown{position:fixed;top:14px;left:16px;z-index:1000;width:min(310px,calc(100vw - 32px));padding:13px 15px;border:1px solid #8c3445;border-radius:15px;background:linear-gradient(135deg,rgba(48,17,31,.97),rgba(17,29,48,.97));box-shadow:0 12px 35px rgba(0,0,0,.35);color:#fff;text-align:center;direction:rtl;backdrop-filter:blur(10px)}
+/* --- final-exam countdown in the home header --- */
+.final-countdown{position:relative;width:min(100%,420px);margin:14px 0 0;padding:13px 15px;border:1px solid #8c3445;border-radius:15px;background:linear-gradient(135deg,rgba(48,17,31,.97),rgba(17,29,48,.97));box-shadow:0 8px 22px rgba(0,0,0,.22);color:#fff;text-align:center;direction:rtl}
 .final-countdown .countdown-message{font-weight:900;font-size:15px;line-height:1.5;color:#ffd1d6}
 .final-countdown .countdown-date{margin-top:3px;font-size:10px;color:#d9aeb5}
 .final-countdown .countdown-values{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;direction:ltr}
 .final-countdown .countdown-unit{padding:7px 3px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,190,200,.15)}
 .final-countdown .countdown-number{display:block;font:800 19px var(--mono);color:#fff}
 .final-countdown .countdown-label{display:block;margin-top:2px;font-size:9px;color:#e8b9c0}
-@media(max-width:650px){.final-countdown{top:8px;left:8px;width:min(260px,calc(100vw - 16px));padding:9px 10px}.final-countdown .countdown-message{font-size:13px}.final-countdown .countdown-number{font-size:16px}.final-countdown .countdown-unit{padding:5px 2px}}
+@media(max-width:650px){.final-countdown{width:100%;padding:10px 11px}.final-countdown .countdown-message{font-size:13px}.final-countdown .countdown-number{font-size:16px}.final-countdown .countdown-unit{padding:5px 2px}}
 
 </style>
 </head>
 <body class="page-home">
   <aside class="signature" aria-label="صنع بواسطة Eng Zeyad Elsamanoudy و Eng Zeyad Eltayar"><span class="sig-credit"><span class="sig-star" aria-hidden="true">✦</span>صنع بواسطة</span><span class="sig-name">Eng Zeyad Elsamanoudy</span><span class="sig-name">Eng Zeyad Eltayar</span><small>PERSONAL STUDY SPACE</small></aside>
 
+  <main class="shell">
+
+    <section id="view-home">
+      <header class="hero">
+        <div class="hero-mark">&lt;/&gt;</div>
+        <div class="hero-text">
+          <div class="eyebrow">TANTA UNIVERSITY · COMPUTER SCIENCE</div>
+          <h1>مواد حاسبات طنطا <em>— سنة&nbsp;أولى</em></h1>
   <aside class="final-countdown" id="final-countdown" aria-live="off" aria-label="العد التنازلي للفاينل">
     <div class="countdown-message">قوم ذاكر يا هندسه الفاينل هيفشخك</div>
     <div class="countdown-date">26 / 12 / 2026 — 10:00 صباحًا</div>
@@ -298,14 +306,6 @@ a.subject-head{text-decoration:none;color:inherit}
       <div class="countdown-unit"><span class="countdown-number" id="cd-seconds">--</span><span class="countdown-label">ثانية</span></div>
     </div>
   </aside>
-  <main class="shell">
-
-    <section id="view-home">
-      <header class="hero">
-        <div class="hero-mark">&lt;/&gt;</div>
-        <div class="hero-text">
-          <div class="eyebrow">TANTA UNIVERSITY · COMPUTER SCIENCE</div>
-          <h1>مواد حاسبات طنطا <em>— سنة&nbsp;أولى</em></h1>
           <p>اتفضل يا بشمهندس، يلا نذاكر 💪</p>
           <div class="hero-tags"><span>شغال أوفلاين</span><span>ملاحظاتك على جهازك</span></div>
         </div>
