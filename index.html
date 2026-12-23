@@ -580,9 +580,9 @@ a.subject-head{text-decoration:none;color:inherit}
     function fmt(v){return v===null || v===undefined ? '—' : String(v);}
     var adjustedPractical=d.practical===null || d.practical===undefined ? null : d.practical/1.5;
     function neat(v){return Math.round((Number(v)+Number.EPSILON)*100)/100;}
-    // Quiz 1 فقط هو الذي يُقسم على 1.8، أما Quiz 2 فيظل كما هو.
-    var adjustedQuiz1=d.quiz1===null || d.quiz1===undefined ? null : Number(d.quiz1)/1.8;
-    var adjustedQuiz2=d.quiz2===null || d.quiz2===undefined ? null : Number(d.quiz2);
+    // Quiz 1 يظل كما هو، وQuiz 2 فقط يُقسم على 1.8، ثم تُحتسب الدرجة الأعلى.
+    var adjustedQuiz1=d.quiz1===null || d.quiz1===undefined ? null : Number(d.quiz1);
+    var adjustedQuiz2=d.quiz2===null || d.quiz2===undefined ? null : Number(d.quiz2)/1.8;
     var availableQuizzes=[adjustedQuiz1,adjustedQuiz2].filter(function(v){return v!==null && Number.isFinite(v);});
     var bestAdjustedQuiz=availableQuizzes.length ? Math.max.apply(null,availableQuizzes) : 0;
     var sheetPoints=rec.sheetDone===true ? 10 : 0;
@@ -594,11 +594,11 @@ a.subject-head{text-decoration:none;color:inherit}
       '<div>Practical قبل القسمة: '+fmt(d.practical)+'</div>'+
       '<div>Practical بعد القسمة على 1.5: '+fmt(adjustedPractical===null?null:neat(adjustedPractical))+'</div>'+
       '<div>Mid: '+fmt(d.mid)+'</div>'+
-      '<div>Quiz 1 (من 8): '+fmt(d.quiz1)+' ÷ 1.8 = '+fmt(adjustedQuiz1===null?null:neat(adjustedQuiz1))+'</div>'+
-      '<div>Quiz 2 (بدون قسمة): '+fmt(d.quiz2)+'</div>'+
-      '<div>أعلى درجة بين Quiz 1 بعد القسمة وQuiz 2 (المُحتسبة فقط): '+fmt(neat(bestAdjustedQuiz))+'</div>'+
+      '<div>Quiz 1 (بدون قسمة): '+fmt(d.quiz1)+'</div>'+
+      '<div>Quiz 2: '+fmt(d.quiz2)+' ÷ 1.8 = '+fmt(adjustedQuiz2===null?null:neat(adjustedQuiz2))+'</div>'+
+      '<div>أعلى درجة بين Quiz 1 كما هي وQuiz 2 بعد القسمة (المُحتسبة فقط): '+fmt(neat(bestAdjustedQuiz))+'</div>'+
       '<div>Sheet: <strong style="color:'+(rec.sheetDone?'#16a34a':'#dc2626')+'">'+(rec.sheetDone?'✓ معمول':'✗ مش معمول')+'</strong> — '+sheetPoints+' درجات</div>'+
-      '<div class="info-breakdown-total">المجموع النهائي (Practical ÷ 1.5 + Mid + أعلى درجة من Quiz 1 بعد ÷ 1.8 أو Quiz 2 كما هي + درجات Sheet): '+fmt(neat(total))+'</div>'+
+      '<div class="info-breakdown-total">المجموع النهائي (Practical ÷ 1.5 + Mid + أعلى درجة من Quiz 1 كما هي أو Quiz 2 بعد ÷ 1.8 + درجات Sheet): '+fmt(neat(total))+'</div>'+
       '</div>';
     var toggle=box.querySelector('.information-toggle');
     var detail=box.querySelector('.information-detail');
@@ -1320,7 +1320,6 @@ Start a new chat with an automatic summary of this conversation, or upgrade to c
 
 
 
-As this conversation gets longer, ChatGPT may lose track of details from earlier in the chat. Upgrade for more context in every conversation.
 
 
 
