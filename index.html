@@ -579,8 +579,13 @@ a.subject-head{text-decoration:none;color:inherit}
     if(!d){box.hidden=true;box.textContent='';return;}
     function fmt(v){return v===null || v===undefined ? '—' : String(v);}
     var adjustedPractical=d.practical===null || d.practical===undefined ? null : d.practical/1.5;
-    var total=(adjustedPractical===null?0:adjustedPractical)+(Number(d.mid)||0)+(Number(d.bestQuiz)||0);
     function neat(v){return Math.round((Number(v)+Number.EPSILON)*100)/100;}
+    var adjustedQuiz1=d.quiz1===null || d.quiz1===undefined ? null : Number(d.quiz1)/1.8;
+    var adjustedQuiz2=d.quiz2===null || d.quiz2===undefined ? null : Number(d.quiz2)/1.8;
+    var availableQuizzes=[adjustedQuiz1,adjustedQuiz2].filter(function(v){return v!==null && Number.isFinite(v);});
+    var bestAdjustedQuiz=availableQuizzes.length ? Math.max.apply(null,availableQuizzes) : 0;
+    var sheetPoints=rec.sheetDone===true ? 10 : 0;
+    var total=(adjustedPractical===null?0:adjustedPractical)+(Number(d.mid)||0)+bestAdjustedQuiz+sheetPoints;
     box.hidden=false;
     box.innerHTML='<div><strong>Information System – تفاصيل الدرجات</strong></div>'+
       '<button type="button" class="information-toggle" aria-expanded="false">إظهار تفاصيل المادة</button>'+
@@ -588,10 +593,11 @@ a.subject-head{text-decoration:none;color:inherit}
       '<div>Practical قبل القسمة: '+fmt(d.practical)+'</div>'+
       '<div>Practical بعد القسمة على 1.5: '+fmt(adjustedPractical===null?null:neat(adjustedPractical))+'</div>'+
       '<div>Mid: '+fmt(d.mid)+'</div>'+
-      '<div>Quiz 1: '+fmt(d.quiz1)+' | Quiz 2: '+fmt(d.quiz2)+'</div>'+
-      '<div>أعلى Quiz محسوب: '+fmt(d.bestQuiz)+'</div>'+
-      '<div>Sheet: <strong style="color:'+(rec.sheetDone?'#16a34a':'#dc2626')+'">'+(rec.sheetDone?'✓ معمول':'✗ مش معمول')+'</strong></div>'+
-      '<div class="info-breakdown-total">مجموع المادة (Practical ÷ 1.5 + Mid + أعلى Quiz): '+fmt(neat(total))+'</div>'+
+      '<div>Quiz 1: '+fmt(d.quiz1)+' ÷ 1.8 = '+fmt(adjustedQuiz1===null?null:neat(adjustedQuiz1))+'</div>'+
+      '<div>Quiz 2: '+fmt(d.quiz2)+' ÷ 1.8 = '+fmt(adjustedQuiz2===null?null:neat(adjustedQuiz2))+'</div>'+
+      '<div>أعلى Quiz بعد القسمة (المُحتسب): '+fmt(neat(bestAdjustedQuiz))+'</div>'+
+      '<div>Sheet: <strong style="color:'+(rec.sheetDone?'#16a34a':'#dc2626')+'">'+(rec.sheetDone?'✓ معمول':'✗ مش معمول')+'</strong> — '+sheetPoints+' درجات</div>'+
+      '<div class="info-breakdown-total">المجموع النهائي (Practical ÷ 1.5 + Mid + أعلى Quiz بعد ÷ 1.8 + درجات Sheet): '+fmt(neat(total))+'</div>'+
       '</div>';
     var toggle=box.querySelector('.information-toggle');
     var detail=box.querySelector('.information-detail');
@@ -1309,9 +1315,6 @@ a.subject-head{text-decoration:none;color:inherit}
 </html>
 Context window full
 Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
-
-
-
 
 
 
