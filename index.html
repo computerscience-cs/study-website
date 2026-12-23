@@ -81,7 +81,7 @@ h1 em{font-style:normal;color:#a8b9d3;font-size:.72em}
 .grade-row>label small{display:block;color:var(--muted);font-weight:400;font-size:10px;margin-top:2px}
 .grade-input{text-align:center;padding:8px 5px;direction:ltr}
 .grade-result{display:flex;flex-direction:column;gap:6px;min-width:0}
-.information-breakdown{padding:11px 13px;border:1px solid #45617d;border-radius:11px;background:#0c1c2d77;color:#dce8f6;font-size:12px;line-height:1.9}.information-breakdown strong{color:#ffb7c0}.information-breakdown .info-breakdown-total{margin-top:4px;padding-top:7px;border-top:1px solid #45617d;font-weight:800;color:#fff}.math1-breakdown .math1-toggle{margin-top:7px;padding:7px 12px;border:1px solid #45617d;border-radius:8px;background:#1b3550;color:#fff;font:inherit;font-weight:700;cursor:pointer}.math1-breakdown .math1-detail[hidden]{display:none}
+.information-breakdown{padding:11px 13px;border:1px solid #45617d;border-radius:11px;background:#0c1c2d77;color:#dce8f6;font-size:12px;line-height:1.9}.information-breakdown strong{color:#ffb7c0}.information-breakdown .info-breakdown-total{margin-top:4px;padding-top:7px;border-top:1px solid #45617d;font-weight:800;color:#fff}.math1-breakdown .math1-toggle{margin-top:7px;padding:7px 12px;border:1px solid #45617d;border-radius:8px;background:#1b3550;color:#fff;font:inherit;font-weight:700;cursor:pointer}.math1-breakdown .math1-detail[hidden]{display:none}.information-breakdown .information-toggle{margin-top:7px;padding:7px 12px;border:1px solid #45617d;border-radius:8px;background:#1b3550;color:#fff;font:inherit;font-weight:700;cursor:pointer}.information-breakdown .information-detail[hidden]{display:none}
 .grade-result b{font:700 12px var(--mono);color:var(--accent);direction:ltr;text-align:left}
 .grade-status{display:inline-flex;align-self:flex-start;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700}
 .grade-status.pass{background:#164b38;color:#a8f0ca}
@@ -578,13 +578,28 @@ a.subject-head{text-decoration:none;color:inherit}
     var d=rec && rec.informationBreakdown;
     if(!d){box.hidden=true;box.textContent='';return;}
     function fmt(v){return v===null || v===undefined ? '—' : String(v);}
+    var adjustedPractical=d.practical===null || d.practical===undefined ? null : d.practical/1.5;
+    var total=(adjustedPractical===null?0:adjustedPractical)+(Number(d.mid)||0)+(Number(d.bestQuiz)||0);
+    function neat(v){return Math.round((Number(v)+Number.EPSILON)*100)/100;}
     box.hidden=false;
     box.innerHTML='<div><strong>Information System – تفاصيل الدرجات</strong></div>'+
-      '<div>Practical: '+fmt(d.practical)+'</div>'+
+      '<button type="button" class="information-toggle" aria-expanded="false">إظهار تفاصيل المادة</button>'+
+      '<div class="information-detail" hidden>'+
+      '<div>Practical قبل القسمة: '+fmt(d.practical)+'</div>'+
+      '<div>Practical بعد القسمة على 1.5: '+fmt(adjustedPractical===null?null:neat(adjustedPractical))+'</div>'+
       '<div>Mid: '+fmt(d.mid)+'</div>'+
       '<div>Quiz 1: '+fmt(d.quiz1)+' | Quiz 2: '+fmt(d.quiz2)+'</div>'+
       '<div>أعلى Quiz محسوب: '+fmt(d.bestQuiz)+'</div>'+
-      '<div class="info-breakdown-total">مجموع المادة (Practical + Mid + أعلى Quiz): '+fmt(d.total)+'</div>';
+      '<div class="info-breakdown-total">مجموع المادة (Practical ÷ 1.5 + Mid + أعلى Quiz): '+fmt(neat(total))+'</div>'+
+      '</div>';
+    var toggle=box.querySelector('.information-toggle');
+    var detail=box.querySelector('.information-detail');
+    toggle.addEventListener('click',function(){
+      var opening=detail.hidden;
+      detail.hidden=!opening;
+      toggle.textContent=opening?'إخفاء تفاصيل المادة':'إظهار تفاصيل المادة';
+      toggle.setAttribute('aria-expanded',opening?'true':'false');
+    });
   }
   function renderMath1Breakdown(rec){
     var box=document.getElementById('math1-breakdown');
@@ -1293,6 +1308,9 @@ a.subject-head{text-decoration:none;color:inherit}
 </html>
 Context window full
 Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
+
+
+
 
 
 
